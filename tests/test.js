@@ -143,7 +143,12 @@ async function playStage(page, id, steps) {
   ok((await cells(page))[0] === 'tane2', '植物：たくさんの たね まで 育つ');
   ok(await page.locator('.ov:has-text("クリア")').count() === 1, '植物ステージ クリアの まどが 出る');
   await page.screenshot({ path: `${SHOTS}/05_phone_clear.png` });
-  keepOverlay = false; await page.locator('.ov .btn').last().click(); await settle(page);
+  ok(await page.locator('.ov .btn:has-text("アニメで みる")').count() === 1, 'クリアの まどに 「🎬 アニメで みる」ボタン');
+  await tap(page, '.ov .btn:has-text("アニメで みる")'); await page.waitForTimeout(1500);
+  const an = await page.evaluate(() => ({ n: document.querySelectorAll('.ov .anim-svg *').length, cap: (document.querySelector('.ov .anim-cap') || {}).textContent || '' }));
+  ok(an.n > 10 && an.cap.includes('たね'), `ふりかえりアニメが 出る（${an.cap.slice(0, 18)}…）`);
+  await page.screenshot({ path: `${SHOTS}/05b_phone_anim.png` });
+  keepOverlay = false; await page.locator('.ov .btn:has-text("とじる")').click(); await settle(page);
   ok(lastOverlay.length > 0, 'キャラの 成長の まどが 出た');
 
   // ===== 1b. 「指を はなした」合図が とどかなくても かたまらない（iPhoneで おきた 不具合の 再発ぼうし） =====
@@ -486,6 +491,62 @@ async function playStage(page, id, steps) {
     });
     ok(mb.out.length === 0 && !mb.overlap && Math.min(mb.tile, mb.hand, mb.box, mb.trash) >= 64, `ボックス：はみ出し・重なりが なく、64px 以上（盤面 ${mb.tile}／出てきた アイテム ${mb.hand}／🎁 ${mb.box}／🗑️ ${mb.trash}）${mb.out.length ? '：' + mb.out.join(',') : ''}`);
     await p.screenshot({ path: `${SHOTS}/size_${slug}_box.png` });
+    await ctx.close();
+  }
+
+  // ===== ふりかえりアニメ =====
+  console.log('\n[アニメ] クリア後の ふりかえり');
+  {
+    const res = await page.evaluate(() => {
+      const out = [], A = window.__rika.ANIM;
+      for (const id in A) A[id].forEach((sc, k) => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); document.body.appendChild(svg);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svg.appendChild(g);
+        try { const u = sc.build(g, { ctl: document.createElement('div') }); const D = isFinite(sc.dur) ? sc.dur : 10; for (let t = 0; t <= D + 1; t += 0.1) u(t);
+          if ([...svg.querySelectorAll('*')].some(e => [...e.attributes].some(a => /NaN|undefined|Infinity/.test(a.value)))) out.push(id + k + ':NaN'); } catch (e) { out.push(id + k + ':' + e.message); }
+        svg.remove();
+      });
+      return { bad: out, stages: Object.keys(A).length, all: window.__rika.ANIM && DATA.stages.every(s => A[s.id]) };
+    });
+    ok(res.all && res.bad.length === 0, `全${res.stages}ステージの アニメが エラーなく うごく${res.bad.length ? '：' + res.bad.join(',') : ''}`);
+    const per = await page.evaluate(() => [window.__rika.periodOf(0.25), window.__rika.periodOf(1)]);
+    ok(Math.abs(per[1] / per[0] - 2) < 0.001 && Math.abs(per[1] - 2.006) < 0.01, `ふりこ：長さ4ばいで 1往復の 時間は 2ばい（25cm ${per[0].toFixed(2)}秒／100cm ${per[1].toFixed(2)}秒）`);
+  }
+  for (const [dev, slug] of [[devices['iPhone SE (3rd gen)'], 'phone'], [devices['iPhone 15 landscape'], 'phone_landscape'], [devices['iPad (gen 7)'], 'tablet']]) {
+    const ctx = await browser.newContext({ ...dev, serviceWorkers: 'block' });
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    p.on('request', r => { if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url()); });
+    await p.goto(base);
+    await p.evaluate(() => { const c = {}; for (const s of DATA.stages) c[s.id] = true; localStorage.setItem('rikaPuzzle.v1', JSON.stringify({ cleared: c, seen: {}, exp: 0, mode: 'free', sound: false })); });
+    await p.reload(); await p.waitForTimeout(300);
+    await p.locator('[data-act="zukan"]').click(); await p.waitForTimeout(200);
+    if (slug === 'phone') ok(await p.locator('[data-anim]').count() === 22, 'ずかんから クリアした ステージの アニメを 見られる（22こ）');
+    await p.locator('[data-anim="furiko"]').scrollIntoViewIfNeeded(); await p.locator('[data-anim="furiko"]').click();
+    await p.waitForTimeout(6300);
+    const cnt = await p.evaluate(() => [...document.querySelectorAll('.anim-svg text')].map(t => t.textContent).filter(s => s.includes('おうふく')));
+    const nums = cnt.map(s => parseInt(s));
+    if (slug === 'phone') ok(nums.length === 2 && nums[0] > nums[1], `ふりこ：6秒で みじかい方が 多く 往復する（${cnt.join('／')}）`);
+    const fit = await p.evaluate(() => {
+      const vw = innerWidth, vh = innerHeight, out = [];
+      for (const el of document.querySelectorAll('.anim-svg, .anim-nav .btn, .ov .row .btn')) { const r = el.getBoundingClientRect(); if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) out.push(el.className || el.tagName); }
+      const small = [...document.querySelectorAll('.anim-nav .btn, .ov .row .btn')].some(b => { const r = b.getBoundingClientRect(); return r.width < 64 || r.height < 64; });
+      const sv = document.querySelector('.anim-svg').getBoundingClientRect();
+      return { out, small, w: Math.round(sv.width) };
+    });
+    ok(fit.out.length === 0 && !fit.small && fit.w >= 240, `${slug}：アニメの 絵と ボタンが 画面に おさまる（絵の はば ${fit.w}px）${fit.out.length ? '：' + fit.out.join(',') : ''}`);
+    await p.screenshot({ path: `${SHOTS}/anim_${slug}_furiko.png` });
+    if (slug === 'phone') {
+      for (let i = 0; i < 3; i++) { await p.locator('[data-an="1"]').click(); await p.waitForTimeout(150); }
+      ok(await p.locator('.anim-ctl [data-l]').count() === 2, 'ふりこ：「じぶんで ためそう」で 長さを 変える ボタンが 出る');
+      await p.locator('.anim-ctl [data-l="1"]').click(); await p.locator('.anim-ctl [data-l="1"]').click(); await p.waitForTimeout(6300);
+      const c2 = await p.evaluate(() => [...document.querySelectorAll('.anim-svg text')].map(t => t.textContent));
+      const n2 = c2.filter(s => s.includes('おうふく')).map(s => parseInt(s));
+      ok(c2.includes('100cm') && n2[0] > n2[1], `ふりこ：右を 100cmに すると 左（50cm）より ゆっくり（${n2.join('／')} おうふく）`);
+      await p.screenshot({ path: `${SHOTS}/anim_phone_furiko_try.png` });
+      await p.locator('.ov .btn:has-text("とじる")').click(); await p.waitForTimeout(200);
+      ok(await p.locator('.ov').count() === 0, 'アニメを とじられる');
+    }
     await ctx.close();
   }
 
