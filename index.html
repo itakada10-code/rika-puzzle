@@ -606,7 +606,7 @@ function renderPuzzle(stageId){
   ST = DATA.stages.find(s => s.id === stageId);
   const saved = S.boards[ST.id];
   P = saved && Array.isArray(saved.cells) && saved.cells.length === CELLS ? { cells: saved.cells.slice(), made: (saved.made||[]).slice() } : { cells: Array(CELLS).fill(null), made: [] };
-  sel = null; failStreak = 0;
+  sel = null; failStreak = 0; if (D) cancelDrag(); document.querySelectorAll(".ghost").forEach(g => g.remove());
   $app.innerHTML = `<div class="screen puzzle">
     <div class="topbar">
       <button class="btn icon" data-act="select" aria-label="もどる">⬅️</button>
@@ -742,7 +742,9 @@ function suggestion(){
 let D = null;
 function bindPuzzlePointer(root){
   root.addEventListener("pointerdown", e => {
-    if (D || document.querySelector(".ov")) return;
+    if (document.querySelector(".ov")) return;
+    // 前の タッチの「はなした」合図が とどいて いなくても、かたまらない ように 前の そうさを とりけす
+    if (D) cancelDrag();
     const tr = e.target.closest("[data-tray]"), cell = e.target.closest(".cell"), trash = e.target.closest("#trash");
     let src = null;
     if (tr) src = { t:"tray", id:tr.dataset.tray, el:tr.querySelector(".item") };
@@ -762,9 +764,16 @@ function bindPuzzlePointer(root){
     const d = D; D = null;
     if (d.moved) drop(d, e.clientX, e.clientY); else tap(d);
   });
-  root.addEventListener("pointercancel", e => { if (!D || e.pointerId !== D.pid) return; const d = D; D = null; if (d.moved) returnGhost(d); });
+  root.addEventListener("pointercancel", e => { if (D && e.pointerId === D.pid) cancelDrag(); });
+  root.addEventListener("lostpointercapture", e => { setTimeout(() => { if (D && e.pointerId === D.pid) cancelDrag(); }, 0); });
   root.addEventListener("contextmenu", e => e.preventDefault());
 }
+function cancelDrag(){ const d = D; D = null; if (d && d.moved) returnGhost(d); }
+// 盤面の 外で 指を はなしたときや、アプリを 切りかえた ときの ための 予備
+addEventListener("pointerup", e => { if (D && e.pointerId === D.pid) { const d = D; D = null; d.moved ? drop(d, e.clientX, e.clientY) : tap(d); } });
+addEventListener("pointercancel", e => { if (D && e.pointerId === D.pid) cancelDrag(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) cancelDrag(); });
+addEventListener("pagehide", () => cancelDrag());
 function startGhost(){
   D.moved = true;
   const r = D.src.el.getBoundingClientRect();

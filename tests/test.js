@@ -144,6 +144,18 @@ async function playStage(page, id, steps) {
   keepOverlay = false; await page.locator('.ov .btn').last().click(); await settle(page);
   ok(lastOverlay.length > 0, 'キャラの 成長の まどが 出た');
 
+  // ===== 1b. 「指を はなした」合図が とどかなくても かたまらない（iPhoneで おきた 不具合の 再発ぼうし） =====
+  await tap(page, '[data-act="select"]'); await tap(page, '[data-stage="insect"]'); await page.waitForTimeout(250);
+  await page.evaluate(() => { const el = document.querySelector('[data-tray="tamago"] .item'); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 77, pointerType: 'touch', clientX: 10, clientY: 10 })); });
+  await tapMerge(page, T('tamago'), C(11));
+  ok((await cells(page))[11] === 'tamago', '「はなした」合図が 1回 とどかなくても、つぎの タップで ふつうに うごく');
+  await touchDrag(page, cdp, C(11), '#trash');
+  await page.evaluate(() => { const el = document.querySelector('[data-tray="tamago"] .item'); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 78, pointerType: 'touch', clientX: 10, clientY: 10 })); });
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; });
+  ok((await page.evaluate(() => window.__rika.D)) === null, 'アプリを 切りかえたら、とちゅうの そうさは とりけされる');
+  await tap(page, '[data-act="select"]'); await tap(page, '[data-stage="plant"]'); await page.waitForTimeout(250);
+  await tap(page, '[data-act="select"]');
+
   // ===== 2. 再読み込みで つづきから =====
   await page.reload(); await page.waitForTimeout(400);
   const st = await page.evaluate(() => window.__rika.S);
