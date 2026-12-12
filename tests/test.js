@@ -520,8 +520,9 @@ async function playStage(page, id, steps) {
     await p.goto(base);
     await p.evaluate(() => { const c = {}; for (const s of DATA.stages) c[s.id] = true; localStorage.setItem('rikaPuzzle.v1', JSON.stringify({ cleared: c, seen: {}, exp: 0, mode: 'free', sound: false })); });
     await p.reload(); await p.waitForTimeout(300);
+    if (slug === 'phone') { await p.locator('[data-act="select"]').click(); await p.waitForTimeout(200); const soon = await p.locator('.stage-card.soon').count(), cards = await p.locator('[data-stage]').count(); ok(soon === 0 && cards === 28, `3〜5年の 全${cards}単元が あそべる（じゅんびちゅう ${soon}）`); await p.locator('[data-act="home"]').click(); await p.waitForTimeout(200); }
     await p.locator('[data-act="zukan"]').click(); await p.waitForTimeout(200);
-    if (slug === 'phone') ok(await p.locator('[data-anim]').count() === 22, 'ずかんから クリアした ステージの アニメを 見られる（22こ）');
+    if (slug === 'phone') { const na = await p.locator('[data-anim]').count(), ns = await p.evaluate(() => DATA.stages.length); ok(na === ns, `ずかんから クリアした ステージの アニメを 見られる（${na}こ）`); }
     await p.locator('[data-anim="furiko"]').scrollIntoViewIfNeeded(); await p.locator('[data-anim="furiko"]').click();
     await p.waitForTimeout(6300);
     const cnt = await p.evaluate(() => [...document.querySelectorAll('.anim-svg text')].map(t => t.textContent).filter(s => s.includes('おうふく')));

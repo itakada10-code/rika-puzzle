@@ -506,19 +506,107 @@ const DATA = {
     denjiClip:{ em:"🧲📎", name:"クリップを 引きつけた" },
     denjiNS: { em:"🧲🔄", name:"N極と S極が 入れかわった" },
     denjiStrong:{ em:"🧲💪", name:"強く なった 電じしゃく" },
+    // 太陽と 地面の ようす
+    taiyou:  { em:"☀️", name:"太陽" },
+    tbou:    { em:"🪵", name:"ぼう" },
+    houi:    { em:"🧭", name:"{方位|ほうい}じしん" },
+    asa:     { em:"🌅", name:"朝" },
+    hiru:    { em:"🕛", name:"昼" },
+    yuu:     { em:"🌇", name:"夕方" },
+    jimenT:  { em:"🟫", name:"地面" },
+    ondokei: { em:"🌡️", name:"{温度計|おんどけい}" },
+    kage:    { em:"👤", name:"かげ" },
+    taiyouMove: { em:"🌄", name:"太陽の 動き" },
+    kageAsa: { em:"🌅👤", name:"朝の かげ" },
+    kageHiru:{ em:"🕛👤", name:"昼の かげ" },
+    kageYuu: { em:"🌇👤", name:"夕方の かげ" },
+    hinata:  { em:"🌞", name:"日なたの 地面" },
+    hikage:  { em:"⛱️", name:"日かげの 地面" },
+    hinataT: { em:"🌞🌡️", name:"あたたかい 地面" },
+    hikageT: { em:"⛱️🌡️", name:"ひんやりした 地面" },
+    // 光の せいしつ
+    kagami:  { em:"🪞", name:"かがみ" },
+    kabe:    { em:"🧱", name:"かべ" },
+    mushi:   { em:"🔍", name:"{虫|むし}めがね" },
+    kuroKami:{ em:"⬛", name:"黒い 紙" },
+    itaW:    { em:"🪵", name:"木の 板" },
+    te:      { em:"✋", name:"手" },
+    hanekae: { em:"🪞✨", name:"はね返した 光" },
+    akarui:  { em:"🟨", name:"明るい ところ" },
+    akarui2: { em:"🌟", name:"もっと 明るい ところ" },
+    atsume:  { em:"🔍✨", name:"集めた 光" },
+    kogeta:  { em:"💨", name:"けむりが 出た 紙", done:"光を 集めて、黒い 紙が こげたね！" },
+    // 風と ゴムの 力の はたらき
+    kuruma:  { em:"🚗", name:"車" },
+    ho:      { em:"⛵", name:"ほ" },
+    kazeY:   { em:"🍃", name:"よわい 風" },
+    kazeT:   { em:"🌬️", name:"強い 風" },
+    wagomu:  { em:"➰", name:"わゴム" },
+    nobiS:   { em:"↔️", name:"少し のばす" },
+    nobiL:   { em:"↔️↔️", name:"長く のばす" },
+    hoKuruma:{ em:"⛵🚗", name:"ほつき 車" },
+    susumuKY:{ em:"🚗💨", name:"少し 進んだ 車（風）" },
+    susumuKT:{ em:"🏁💨", name:"遠くまで 進んだ 車（風）" },
+    gomuKuruma:{ em:"➰🚗", name:"ゴム車" },
+    susumuGS:{ em:"🚗➰", name:"少し 進んだ 車（ゴム）" },
+    susumuGL:{ em:"🏁➰", name:"遠くまで 進んだ 車（ゴム）" },
+    // 音の せいしつ
+    taiko:   { em:"🪘", name:"たいこ" },
+    bachi:   { em:"🥢", name:"ばち" },
+    tri:     { em:"🔺", name:"トライアングル" },
+    tsuyoku: { em:"💪", name:"強く たたく" },
+    osaeru:  { em:"✋", name:"手で おさえる" },
+    kcup:    { em:"🥤", name:"紙コップ" },
+    ito:     { em:"🧵", name:"糸" },
+    koe:     { em:"🗣️", name:"声" },
+    tsumamu: { em:"🤏", name:"糸を つまむ" },
+    nattaTaiko:{ em:"🪘🎵", name:"鳴った たいこ" },
+    ookii:   { em:"🪘📢", name:"大きい 音" },
+    nattaTri:{ em:"🔺🎵", name:"鳴った トライアングル" },
+    tomatta: { em:"🔺🔇", name:"止まった 音" },
+    itodenwa:{ em:"🥤🧵", name:"糸電話" },
+    tsutawaru:{ em:"🥤🎵", name:"声が つたわる 糸電話" },
+    kikoenai:{ em:"🥤🔇", name:"聞こえない 糸電話" },
+    // じしゃくの せいしつ
+    jishaku: { em:"🧲", name:"じしゃく" },
+    alumiKan:{ em:"🥫", name:"アルミかん" },
+    nKyoku:  { em:"🔴", name:"N{極|きょく}" },
+    sKyoku:  { em:"🔵", name:"S{極|きょく}" },
+    kugiTsuku:{ em:"🧲🔩", name:"くっついた くぎ" },
+    kugiJ:   { em:"🔩📎", name:"じしゃくに なった くぎ" },
+    hikiau:  { em:"🔴🔵", name:"引き合う じしゃく" },
+    shirizoku:{ em:"🔴🔴", name:"しりぞけ合う じしゃく" },
+    kitaJ:   { em:"🧲⬆️", name:"北を さす じしゃく" },
+    // 物と 重さ
+    nendo:   { em:"🟤", name:"ねん土" },
+    hakari:  { em:"⚖️", name:"はかり" },
+    tairaNi: { em:"🫓", name:"平らに する" },
+    wakeru:  { em:"✂️", name:"細かく 分ける" },
+    tetsuB:  { em:"◼️", name:"{鉄|てつ}の ブロック" },
+    kiB:     { em:"🟫", name:"木の ブロック（鉄と 同じ 大きさ）" },
+    hitoW:   { em:"🧍", name:"人" },
+    kataashi:{ em:"🦵", name:"かた足で 立つ" },
+    nendoW:  { em:"🟤⚖️", name:"はかった ねん土（100g）" },
+    taira:   { em:"🫓⚖️", name:"平らでも 100g" },
+    bara:    { em:"🟤🟤🟤", name:"分けても 100g" },
+    tetsuW:  { em:"◼️⚖️", name:"{鉄|てつ}の 重さ" },
+    kiW:     { em:"🟫⚖️", name:"木の 重さ" },
+    kurabe:  { em:"📊", name:"くらべた けっか" },
+    taijuu:  { em:"🧍⚖️", name:"体重" },
+    kataashiW:{ em:"🦵⚖️", name:"かた足でも 同じ 体重" },
   },
 
   // 学習指導要領の単元一覧（stage があるものが遊べる。ないものは「じゅんびちゅう」）
   units: [
     { grade:3, name:"{植物|しょくぶつ}の 育ち方", stage:"plant" },
     { grade:3, name:"こん虫の 育ち方と 体の つくり", stage:"insect" },
-    { grade:3, name:"太陽と 地面の ようす" },
-    { grade:3, name:"光の せいしつ" },
-    { grade:3, name:"風と ゴムの 力の はたらき" },
-    { grade:3, name:"音の せいしつ" },
-    { grade:3, name:"じしゃくの せいしつ" },
+    { grade:3, name:"太陽と 地面の ようす", stage:"taiyou" },
+    { grade:3, name:"光の せいしつ", stage:"hikari3" },
+    { grade:3, name:"風と ゴムの 力の はたらき", stage:"kaze" },
+    { grade:3, name:"音の せいしつ", stage:"oto" },
+    { grade:3, name:"じしゃくの せいしつ", stage:"jishaku" },
     { grade:3, name:"電気の 通り道", stage:"denki" },
-    { grade:3, name:"物と 重さ" },
+    { grade:3, name:"物と 重さ", stage:"omosa" },
     { grade:4, name:"空気と 水の せいしつ", stage:"air" },
     { grade:4, name:"もののかさと 温度", stage:"kasa" },
     { grade:4, name:"もののあたたまり方", stage:"atatame" },
@@ -616,6 +704,152 @@ const DATA = {
         { a:"denchi", b:"mame", say:"どう線を つかって つないで みよう。" },
         { a:"dd", b:"dousen", say:"{豆電球|まめでんきゅう}を つながずに 電池の ＋と −を つなぐと あぶないよ。{豆電球|まめでんきゅう}を つなごう。" },
         { a:"mame", b:"dousen", say:"かん電池が ないと 電気が ながれないよ。" },
+      ],
+    },
+    {
+      id:"taiyou", grade:3, field:"sky", em:"☀️",
+      unit:"太陽と 地面の ようす",
+      title:"☀️ かげの 動きと、日なた・日かげを しらべよう",
+      tray:["taiyou","tbou","houi","asa","hiru","yuu","jimenT","ondokei"],
+      goals:["kageYuu","taiyouMove","hinataT","hikageT"],
+      clear:"太陽が 動くと かげも 動き、日なたと 日かげでは 地面の 温度が ちがうね！",
+      recipes:[
+        { a:"taiyou", b:"tbou",   out:"kage",       say:"かげは、太陽の 反対がわに できるよ。" },
+        { a:"taiyou", b:"houi",   out:"taiyouMove", say:"太陽は、東から 南の 空を 通って、西へ 動くよ。" },
+        { a:"kage",   b:"asa",    out:"kageAsa",    say:"朝は 太陽が 東に あるから、かげは 西がわに できるよ。" },
+        { a:"kageAsa",b:"hiru",   out:"kageHiru",   say:"昼は 太陽が 南に あるから、かげは 北がわに できて、いちばん みじかいよ。" },
+        { a:"kageHiru",b:"yuu",   out:"kageYuu",    say:"かげは 西→北→東へ 動いたね。太陽が 東→南→西へ 動くからだよ。" },
+        { a:"jimenT", b:"taiyou", out:"hinata",     say:"日光が 当たって いる ところが 日なただよ。" },
+        { a:"jimenT", b:"kage",   out:"hikage",     say:"日光が さえぎられて いる ところが 日かげだよ。" },
+        { a:"hinata", b:"ondokei",out:"hinataT",    say:"日なたの 地面は、日光で あたためられて、温度が 高いよ。" },
+        { a:"hikage", b:"ondokei",out:"hikageT",    say:"日かげの 地面は、日なたより 温度が ひくいよ。" },
+      ],
+      hints:[
+        { a:"ondokei", b:"taiyou", say:"温度計に 日光が 直せつ 当たらないように、おおいを して はかるよ。日なたの 地面を 作って、はかって みよう。" },
+        { a:"kage", b:["hiru","yuu"], say:"かげの 動きは、朝から じゅんに しらべて みよう。" },
+        { a:"kageAsa", b:"yuu", say:"朝の つぎは、昼の かげを しらべよう。" },
+        { a:"tbou", b:"houi", say:"方位じしんは、方位を しらべる 道具だよ。太陽と 合わせて みよう。" },
+        { a:"jimenT", b:"ondokei", say:"日なたか 日かげか、先に きめてから はかろう。" },
+        { a:"tbou", b:["asa","hiru","yuu"], say:"かげが できないと しらべられないよ。ぼうに 太陽の 光を 当てて みよう。" },
+      ],
+    },
+    {
+      id:"hikari3", grade:3, field:"spark", em:"🪞",
+      unit:"光の せいしつ",
+      title:"🪞 かがみと 虫めがねで、日光を 集めよう",
+      tray:["hikari","kagami","kabe","mushi","kuroKami","itaW","te"],
+      goals:["akarui2","kogeta"],
+      clear:"はね返した 日光は まっすぐ 進み、集めるほど 明るく あたたかく なるね！",
+      recipes:[
+        { a:"hikari", b:"kagami", out:"hanekae", say:"かがみで はね返した 日光は、まっすぐ 進むよ。" },
+        { a:"hanekae",b:"kabe",   out:"akarui",  say:"日光が 当たった ところは、明るく、あたたかく なるよ。" },
+        { a:"akarui", b:"hanekae",out:"akarui2", say:"はね返した 日光を 重ねるほど、明るく、あたたかく なるよ。" },
+        { a:"hikari", b:"mushi",  out:"atsume",  say:"虫めがねを つかうと、日光を 集める ことが できるよ。" },
+        { a:"atsume", b:"kuroKami",out:"kogeta", say:"日光を 小さく 集めるほど、明るく、あつく なって、黒い 紙が こげたよ。虫めがねで 太陽を 見ては いけないよ。" },
+      ],
+      hints:[
+        { a:"hikari", b:"itaW", say:"木の 板は、かがみのように 日光を はね返して 遠くへ とどける ことは できないよ。" },
+        { a:["atsume","hanekae"], b:"te", say:"集めた 光や はね返した 光を、体や 顔に 当てては いけないよ。やけどや けがの もとに なるよ。" },
+        { a:"mushi", b:["kabe","kuroKami"], say:"まず 虫めがねに 日光を 当てて みよう。" },
+        { a:"kagami", b:"kabe", say:"かがみに 日光を 当てて、はね返して みよう。" },
+        { a:"hanekae", b:"kuroKami", say:"かがみで はね返した 光より、虫めがねで 小さく 集めた 光の ほうが あつく なるよ。" },
+        { a:"kagami", b:"mushi", say:"どちらも 日光と 合わせて つかう 道具だよ。" },
+      ],
+    },
+    {
+      id:"kaze", grade:3, field:"spark", em:"⛵",
+      unit:"風と ゴムの 力の はたらき",
+      title:"⛵ 風と ゴムの 力で、車を 走らせよう",
+      tray:["kuruma","ho","kazeY","kazeT","wagomu","nobiS","nobiL"],
+      goals:["susumuKT","susumuGL"],
+      clear:"風が 強いほど、ゴムを 長く のばすほど、物を 動かす はたらきが 大きいね！",
+      recipes:[
+        { a:"kuruma", b:"ho",     out:"hoKuruma",   say:"ほで 風を うけて 走る 車だよ。" },
+        { a:"hoKuruma", b:"kazeY",out:"susumuKY",   say:"風の 力で、物を 動かす ことが できるよ。" },
+        { a:"hoKuruma", b:"kazeT",out:"susumuKT",   say:"風が 強いほど、物を 動かす はたらきが 大きく なって、遠くまで 進むよ。" },
+        { a:"kuruma", b:"wagomu", out:"gomuKuruma", say:"わゴムを のばして 手を はなすと 走る 車だよ。" },
+        { a:"gomuKuruma", b:"nobiS", out:"susumuGS",say:"のばした ゴムが もとに もどろうと する 力で、車が 動くよ。" },
+        { a:"gomuKuruma", b:"nobiL", out:"susumuGL",say:"ゴムを 長く のばすほど、物を 動かす はたらきが 大きく なって、遠くまで 進むよ。" },
+      ],
+      hints:[
+        { a:"kuruma", b:["kazeY","kazeT"], say:"風を うける ほを つけて みよう。" },
+        { a:"kuruma", b:["nobiS","nobiL"], say:"わゴムを つけて みよう。" },
+        { a:"hoKuruma", b:["nobiS","nobiL"], say:"ほは 風を うける ものだよ。ゴムで 走らせるなら、わゴムを つけた 車を 作ろう。" },
+        { a:"gomuKuruma", b:["kazeY","kazeT"], say:"ゴム車には ほが ないよ。ゴムを のばして 走らせよう。" },
+        { a:"ho", b:["kazeY","kazeT"], say:"ほを 車に つけてから、風を 当てよう。" },
+      ],
+    },
+    {
+      id:"oto", grade:3, field:"spark", em:"🪘",
+      unit:"音の せいしつ",
+      title:"🪘 音が 出る とき、物は どう なって いる？",
+      tray:["taiko","bachi","tri","tsuyoku","osaeru","kcup","ito","koe","tsumamu"],
+      goals:["ookii","tomatta","kikoenai"],
+      clear:"音が 出て いる 物は ふるえて いて、ふるえが 止まると 音も 止まるね！",
+      recipes:[
+        { a:"taiko", b:"bachi",     out:"nattaTaiko", say:"音が 出て いる 物は、ふるえて いるよ。" },
+        { a:"nattaTaiko", b:"tsuyoku", out:"ookii",   say:"大きい 音の ときほど、ふるえも 大きいよ。" },
+        { a:"tri", b:"bachi",       out:"nattaTri",   say:"トライアングルも ふるえて 音が 出て いるよ。" },
+        { a:"nattaTri", b:"osaeru", out:"tomatta",    say:"ふるえを 止めると、音も 止まるよ。" },
+        { a:"kcup", b:"ito",        out:"itodenwa",   say:"2つの 紙コップを 糸で つないだよ。" },
+        { a:"itodenwa", b:"koe",    out:"tsutawaru",  say:"声で コップが ふるえ、その ふるえが 糸を つたわって、あいての コップに とどくよ。" },
+        { a:"tsutawaru", b:"tsumamu", out:"kikoenai", say:"糸を つまんで ふるえを 止めると、声が つたわらなく なるよ。" },
+      ],
+      hints:[
+        { a:["taiko","tri"], b:"osaeru", say:"まず ばちで たたいて、音を 出して みよう。" },
+        { a:"taiko", b:"tsuyoku", say:"ばちで たたいて みよう。" },
+        { a:"kcup", b:"koe", say:"2つの コップを 糸で つないで みよう。" },
+        { a:"ito", b:"koe", say:"糸だけでは 聞きにくいよ。紙コップを つけて みよう。" },
+        { a:"itodenwa", b:"tsumamu", say:"まず 声を 出して、つたわるか ためして みよう。" },
+        { a:"nattaTri", b:"tsuyoku", say:"トライアングルの ふるえを 止めたら どう なるかな？" },
+      ],
+    },
+    {
+      id:"jishaku", grade:3, field:"spark", em:"🧲",
+      unit:"じしゃくの せいしつ",
+      title:"🧲 じしゃくに つく 物と、じしゃくの きまり",
+      tray:["jishaku","kugi","clip","alumiKan","juuen","ki","nKyoku","sKyoku","ito"],
+      goals:["kugiJ","hikiau","shirizoku","kitaJ"],
+      clear:"じしゃくに つくのは {鉄|てつ}。ちがう 極は 引き合い、同じ 極は しりぞけ合うね！",
+      recipes:[
+        { a:"jishaku", b:"kugi",   out:"kugiTsuku", say:"{鉄|てつ}は、じしゃくに 引きつけられるよ。" },
+        { a:"kugiTsuku", b:"clip", out:"kugiJ",     say:"じしゃくに ついた {鉄|てつ}くぎも、じしゃくの せいしつを もつよ。" },
+        { a:"nKyoku", b:"sKyoku",  out:"hikiau",    say:"ちがう 極どうしは、引き合うよ。" },
+        { a:"nKyoku", b:"nKyoku",  out:"shirizoku", say:"同じ 極どうしは、しりぞけ合うよ。" },
+        { a:"sKyoku", b:"sKyoku",  out:"shirizoku", say:"同じ 極どうしは、しりぞけ合うよ。" },
+        { a:"jishaku", b:"ito",    out:"kitaJ",     say:"じしゃくを 糸で つるして 自由に 動けるように すると、N極は 北を、S極は 南を さして 止まるよ。方位じしんの はりも じしゃくだよ。" },
+      ],
+      hints:[
+        { a:["jishaku","kugiTsuku"], b:"alumiKan", say:"アルミは 金ぞくで 電気を 通すけど、じしゃくには つかないよ。電気を 通す 物と、じしゃくに つく 物は 同じでは ないよ。" },
+        { a:["jishaku","kugiTsuku"], b:"juuen", say:"10円玉は {銅|どう}で できて いて、電気は 通すけど、じしゃくには つかないよ。" },
+        { a:["jishaku","kugiTsuku"], b:"ki", say:"木は じしゃくに つかないよ。" },
+        { a:"jishaku", b:"clip", say:"クリップは {鉄|てつ}だから じしゃくに つくね。こんどは じしゃくに ついた くぎに クリップを 近づけて みよう。" },
+        { a:"kugi", b:"clip", say:"ふつうの くぎは、クリップを 引きつけないよ。先に じしゃくに つけて みよう。" },
+        { a:["nKyoku","sKyoku"], b:["kugi","clip"], say:"N極にも S極にも {鉄|てつ}は つくよ。極どうしを 近づけて みよう。" },
+      ],
+    },
+    {
+      id:"omosa", grade:3, field:"spark", em:"⚖️",
+      unit:"物と 重さ",
+      title:"⚖️ 形を 変えたら、重さは 変わる？",
+      tray:["nendo","hakari","tairaNi","wakeru","tetsuB","kiB","hitoW","kataashi"],
+      goals:["taira","bara","kurabe","kataashiW"],
+      clear:"形を 変えても 重さは 同じ。でも 物の しゅるいで 重さは ちがうね！",
+      recipes:[
+        { a:"nendo", b:"hakari",   out:"nendoW", say:"ねん土の 重さは 100gだったよ。" },
+        { a:"nendoW", b:"tairaNi", out:"taira",  say:"平らに しても 100g。形を 変えても、重さは 変わらないよ。" },
+        { a:"nendoW", b:"wakeru",  out:"bara",   say:"細かく 分けても、ぜんぶ のせると 100g。重さは 変わらないよ。" },
+        { a:"tetsuB", b:"hakari",  out:"tetsuW", say:"{鉄|てつ}の ブロックの 重さを はかったよ。" },
+        { a:"kiB", b:"hakari",     out:"kiW",    say:"木の ブロックの 重さを はかったよ。" },
+        { a:"tetsuW", b:"kiW",     out:"kurabe", say:"同じ {体積|たいせき}（大きさ）でも、{鉄|てつ}は 木より ずっと 重いよ。物の しゅるいに よって 重さは ちがうよ。" },
+        { a:"hitoW", b:"hakari",   out:"taijuu", say:"体重計で 体重を はかったよ。" },
+        { a:"taijuu", b:"kataashi",out:"kataashiW", say:"かた足で 立っても、しゃがんでも、体重は 変わらないよ。" },
+      ],
+      hints:[
+        { a:"nendo", b:["tairaNi","wakeru"], say:"先に はかりで 重さを はかってから、形を 変えて くらべよう。" },
+        { a:"tetsuB", b:"kiB", say:"手で もつ だけでは、正かくには わからないよ。はかりで はかって くらべよう。" },
+        { a:"hitoW", b:"kataashi", say:"まず 体重計に のって、体重を はかって みよう。" },
+        { a:["tetsuB","kiB"], b:["tairaNi","wakeru"], say:"ここでは 形は 変えずに、はかりで 重さを くらべよう。" },
       ],
     },
     {
@@ -1635,12 +1869,12 @@ function mix(c1, c2, v){ const p = c => [1,3,5].map(i => parseInt(c.slice(i, i+2
 const periodOf = L => 2 * Math.PI * Math.sqrt(L / 9.8);   // ふりこの 1往復の 時間（秒）。L は メートル
 function bg(g, c){ sv("rect", { x:0, y:0, width:320, height:200, fill:c }, g); }
 function show(e, on){ sa(e, { opacity: typeof on === "number" ? on : (on ? 1 : 0) }); }
-function aThermo(g, x, y, h, lo, hi){
+function aThermo(g, x, y, h, lo, hi, nolab){
   sv("rect", { x:x-6, y, width:12, height:h, rx:6, fill:"#fff", stroke:AC.ink, "stroke-width":1.2 }, g);
   sv("circle", { cx:x, cy:y+h+6, r:9, fill:AC.hot, stroke:AC.ink, "stroke-width":1.2 }, g);
   const col = sv("rect", { x:x-3, width:6, fill:AC.hot }, g);
   const lab = tx(g, x, y-11, "", 13);
-  return T => { const hh = cl((T-lo)/(hi-lo)) * (h-6); sa(col, { y:y+h-hh, height:hh+8 }); lab.textContent = Math.round(T) + "℃"; };
+  return T => { const hh = cl((T-lo)/(hi-lo)) * (h-6); sa(col, { y:y+h-hh, height:hh+8 }); lab.textContent = nolab ? "" : Math.round(T) + "℃"; };
 }
 function aBattery(g, x, y, rot, s){   // 中心(x,y)。rot=0 で ＋が 上
   const b = sv("g", { transform:`translate(${x},${y}) rotate(${rot||0}) scale(${s||1})` }, g);
@@ -1807,6 +2041,298 @@ const ANIM = {
       const wood = sv("rect", { x:136, y:155, width:48, height:10, rx:2, fill:"#d7a86e", stroke:"#8a5a2b" }, g);
       const lab = tx(g, 160, 184, "", 14);
       return t => { const w = t > 4.5; show(iron, !w); show(wood, w); c.tick(t, !w, true); lab.textContent = w ? "わりばし（き）→ つかない" : "てつの クリップ → つく"; };
+    } } ],
+
+  // ===== 3年（追加の 6単元） =====
+  taiyou: [
+    { dur:10, cap:"太陽が 東→南→西へ 動くと、かげは 西→北→東へ 動くよ。昼の かげが いちばん みじかいよ。", build(g){
+      bg(g, "#f3f8e8");
+      const CX = 160, CY = 102;
+      sv("circle", { cx:CX, cy:CY, r:88, fill:"#e7dcc0", stroke:"#c9b48a", "stroke-width":2 }, g);
+      [["きた", CX, 8], ["みなみ", CX, 196], ["ひがし", 286, CY], ["にし", 34, CY]].forEach(([s, x, y]) => tx(g, x, y, s, 12));
+      tx(g, 8, 190, "上から 見た ところ", 10, { fill:AC.sub, "text-anchor":"start" });
+      const marks = []; for (let i = 0; i < 7; i++) marks.push(sv("circle", { r:3, fill:"#6b5a48", opacity:0 }, g));
+      const sh = sv("line", { x1:CX, y1:CY, stroke:"#4a3d30", "stroke-width":7, "stroke-linecap":"round", opacity:0.75 }, g);
+      sv("circle", { cx:CX, cy:CY, r:6, fill:"#8a5a2b" }, g);
+      const sun = sv("g", {}, g); tx(sun, 0, 0, "☀️", 26);
+      const lab = tx(g, 40, 18, "", 14);
+      const at = u => { const f = Math.PI * u, d = [-Math.cos(f), -Math.sin(f)], L = 22 + 52 * (1 - Math.sin(f)); return { sun:[CX + 118*Math.cos(f), CY + 82*Math.sin(f)], tip:[CX + d[0]*L, CY + d[1]*L] }; };
+      return t => {
+        const u = 0.06 + 0.88 * cl(t / 9), a = at(u);
+        sa(sun, { transform:`translate(${a.sun[0]},${a.sun[1]})` }); sa(sh, { x2:a.tip[0], y2:a.tip[1] });
+        marks.forEach((m, i) => { const v = 0.06 + 0.88 * i / 6, q = at(v).tip; sa(m, { cx:q[0], cy:q[1], opacity:v <= u ? 1 : 0 }); });
+        lab.textContent = u < 0.36 ? "朝" : u < 0.64 ? "昼" : "夕方";
+      };
+    } },
+    { dur:8, cap:"日なたの 地面は 日光で あたためられて、日かげより 温度が 高く なるよ。", build(g){
+      bg(g, "#eef6ff");
+      sv("rect", { x:0, y:120, width:320, height:80, fill:"#d9c08a" }, g);
+      sv("rect", { x:170, y:120, width:150, height:80, fill:"#a8946a" }, g);
+      sv("rect", { x:170, y:30, width:150, height:90, fill:"#c8bfb0" }, g); tx(g, 245, 50, "たてもの", 12, { fill:"#6c6458" });
+      tx(g, 40, 30, "☀️", 28); tx(g, 85, 186, "日なた", 13); tx(g, 245, 186, "日かげ", 13, { fill:"#fff" });
+      const a = aThermo(g, 85, 60, 90, 0, 1, true), b = aThermo(g, 245, 60, 90, 0, 1, true);
+      sv("rect", { x:74, y:136, width:22, height:16, fill:"#fff", opacity:0.8 }, g); sv("rect", { x:234, y:136, width:22, height:16, fill:"#fff", opacity:0.8 }, g);
+      const lab = tx(g, 160, 16, "", 14);
+      return t => { const v = seg(t, 1, 6.5); a(lp(0.3, 0.8, v)); b(lp(0.25, 0.38, v)); lab.textContent = v < 0.5 ? "朝" : "昼"; };
+    } } ],
+  hikari3: [
+    { dur:6, cap:"かがみで はね返した 日光は、まっすぐ 進むよ。当たった ところは 明るく なるよ。", build(g){
+      bg(g, "#fffbea");
+      sv("rect", { x:292, y:20, width:20, height:160, fill:"#d8cbb5" }, g); tx(g, 302, 190, "かべ", 11);
+      tx(g, 26, 26, "☀️", 26);
+      sv("rect", { x:62, y:150, width:46, height:8, fill:"#bfe6ff", stroke:AC.ink, transform:"rotate(-12 85 154)" }, g); tx(g, 85, 178, "かがみ", 12);
+      const b1 = sv("line", { x1:36, y1:36, stroke:"#ffd84a", "stroke-width":6, "stroke-linecap":"round" }, g);
+      const b2 = sv("line", { x1:85, y1:150, stroke:"#ffd84a", "stroke-width":6, "stroke-linecap":"round" }, g);
+      const spot = sv("ellipse", { cx:292, cy:70, rx:6, ry:16, fill:"#fff27a", opacity:0 }, g);
+      return t => {
+        const u = seg(t, 0.3, 1.5), v = seg(t, 1.5, 3);
+        sa(b1, { x2:lp(36, 85, u), y2:lp(36, 150, u) }); sa(b2, { x2:lp(85, 292, v), y2:lp(150, 70, v), opacity:v > 0 ? 1 : 0 }); show(spot, v >= 1 ? 1 : 0);
+      };
+    } },
+    { dur:8, cap:"はね返した 日光を 重ねるほど、明るく、あたたかく なるよ。", build(g){
+      bg(g, "#f3efe6");
+      sv("rect", { x:200, y:30, width:110, height:120, fill:"#c9bda8" }, g);
+      const sp = [], bm = [];
+      for (let i = 0; i < 3; i++) {
+        const mx = 40 + i*45; sv("rect", { x:mx - 16, y:170, width:32, height:6, fill:"#bfe6ff", stroke:AC.ink }, g);
+        bm.push(sv("line", { x1:mx, y1:170, x2:255, y2:90, stroke:"#ffd84a", "stroke-width":5, opacity:0 }, g));
+        sp.push(sv("circle", { cx:245 + i*10, cy:88, r:24, fill:"#fff7a0", opacity:0 }, g));
+      }
+      const th = aThermo(g, 290, 60, 70, 0, 1, true);
+      const lab = tx(g, 120, 24, "", 14);
+      return t => {
+        const n = t < 1 ? 0 : t < 3 ? 1 : t < 5 ? 2 : 3;
+        bm.forEach((b, i) => show(b, i < n ? 0.85 : 0)); sp.forEach((s, i) => show(s, i < n ? 0.5 : 0));
+        th(0.15 + 0.7 * n / 3);
+        lab.textContent = n ? n + "まいで 重ねる" : "";
+      };
+    } },
+    { dur:9, cap:"虫めがねで 日光を 小さく 集めるほど、明るく、あつく なり、黒い 紙が こげるよ。虫めがねで 太陽を 見ては いけないよ。", build(g){
+      bg(g, "#fffbea");
+      sv("rect", { x:40, y:170, width:240, height:12, fill:"#2b2b2b" }, g); tx(g, 160, 192, "黒い 紙", 11);
+      const rays = [0, 1, 2, 3].map(() => sv("polyline", { fill:"none", stroke:"#f5c518", "stroke-width":2.5 }, g));
+      const lens = sv("ellipse", { cx:160, rx:52, ry:7, fill:"#cfefff", stroke:"#4a8ab8", "stroke-width":2 }, g);
+      const spot = sv("ellipse", { cx:160, cy:170, ry:3, fill:"#fff27a" }, g);
+      const smoke = []; for (let i = 0; i < 3; i++) smoke.push(sv("path", { fill:"none", stroke:"#9a9a9a", "stroke-width":2, opacity:0 }, g));
+      tx(g, 160, 14, "むしめがねで 太陽を 見ては いけないよ", 12, { fill:"#d24f3c" });
+      const lab = tx(g, 270, 60, "", 13, { fill:AC.hot });
+      const xs = [118, 146, 174, 202];
+      return t => {
+        const ly = lp(140, 82, seg(t, 0.5, 5)), d = 170 - ly, w = Math.max(2, 50 * Math.abs(d - 88) / 88);
+        sa(lens, { cy:ly });
+        rays.forEach((r, i) => { const x = xs[i]; sa(r, { points:`${x},24 ${x},${ly} ${160 + (x - 160) / 52 * w},170` }); });
+        sa(spot, { rx:w, fill:mix("#fff27a", "#ffffff", 1 - w / 40), opacity:0.95 });
+        smoke.forEach((s, i) => { const o = (t * 18 + i * 9) % 30; sa(s, { d:`M${155 + i*5},166 q-6,-10 0,-20 q6,-10 0,-20`, opacity:t > 6 ? 0.8 : 0, "stroke-dasharray":"6 4", "stroke-dashoffset":-o }); });
+        lab.textContent = t > 6 ? "こげた！" : w < 10 ? "とても あつい" : "";
+      };
+    } } ],
+  kaze: [
+    { dur:8, cap:"風が 強いほど、物を 動かす はたらきが 大きく、車は 遠くまで 進むよ。", build(g){
+      bg(g, "#f2f9ff");
+      const lane = (y, D, name, n) => {
+        sv("line", { x1:10, y1:y + 14, x2:310, y2:y + 14, stroke:"#c9b48a", "stroke-width":2 }, g);
+        tx(g, 22, y - 2, "🌬️", 20); tx(g, 60, y - 26, name, 12);
+        const winds = []; for (let i = 0; i < n; i++) winds.push(sv("line", { stroke:"#8fc4e8", "stroke-width":2, "stroke-linecap":"round" }, g));
+        const car = sv("g", {}, g);
+        sv("rect", { x:-16, y:0, width:32, height:10, rx:3, fill:"#ff9a4a", stroke:AC.ink }, car);
+        sv("circle", { cx:-9, cy:12, r:4, fill:AC.ink }, car); sv("circle", { cx:9, cy:12, r:4, fill:AC.ink }, car);
+        sv("line", { x1:0, y1:0, x2:0, y2:-26, stroke:AC.ink, "stroke-width":1.5 }, car); sv("path", { d:"M-1,-26 Q-14,-12 -1,-2 Z", fill:"#fff", stroke:AC.ink }, car);
+        const flag = tx(g, 0, y - 22, "", 14);
+        return t => { const x = 50 + D * seg(t, 0.6, 6.5); sa(car, { transform:`translate(${x},${y})` });
+          winds.forEach((w, i) => { const wx = 40 + ((t * 120 + i * 40) % Math.max(30, x - 50)); sa(w, { x1:wx, y1:y - 10 + i * 5, x2:wx + 12, y2:y - 10 + i * 5, opacity:t < 6.5 ? 0.9 : 0 }); });
+          if (t > 6.5) { sa(flag, { x }); flag.textContent = "🏁"; } };
+      };
+      const a = lane(70, 100, "よわい 風", 2), b = lane(160, 230, "強い 風", 4);
+      return t => { a(t); b(t); };
+    } },
+    { dur:8, cap:"ゴムを 長く のばすほど、物を 動かす はたらきが 大きく、車は 遠くまで 進むよ。", build(g){
+      bg(g, "#fffaf2");
+      const lane = (y, pull, D, name) => {
+        sv("line", { x1:10, y1:y + 14, x2:310, y2:y + 14, stroke:"#c9b48a", "stroke-width":2 }, g);
+        sv("line", { x1:36, y1:y - 14, x2:36, y2:y + 14, stroke:"#8a5a2b", "stroke-width":4 }, g); sv("line", { x1:60, y1:y - 14, x2:60, y2:y + 14, stroke:"#8a5a2b", "stroke-width":4 }, g);
+        const band = sv("polyline", { fill:"none", stroke:"#c0392b", "stroke-width":2.5 }, g);
+        tx(g, 110, y - 24, name, 12);
+        const car = sv("g", {}, g);
+        sv("rect", { x:-16, y:0, width:32, height:10, rx:3, fill:"#7fc8f0", stroke:AC.ink }, car);
+        sv("circle", { cx:-9, cy:12, r:4, fill:AC.ink }, car); sv("circle", { cx:9, cy:12, r:4, fill:AC.ink }, car);
+        const flag = tx(g, 0, y - 10, "", 14);
+        return t => {
+          const back = t < 1.5 ? pull * seg(t, 0.2, 1.2) : 0, go = seg(t, 1.5, 6.5), x = 76 - back + D * go;
+          sa(car, { transform:`translate(${x},${y})` });
+          const bx = t < 1.5 ? x - 16 : 60;
+          sa(band, { points:`36,${y - 12} ${Math.min(bx, 60)},${y + 4} 60,${y - 12}` });
+          if (t > 6.5) { sa(flag, { x }); flag.textContent = "🏁"; }
+        };
+      };
+      const a = lane(70, 14, 90, "ゴムを 5cm のばす"), b = lane(160, 28, 210, "ゴムを 10cm のばす");
+      return t => { a(t); b(t); };
+    } } ],
+  oto: [
+    { dur:8, cap:"音が 出て いる 物は ふるえて いる。大きい 音ほど、ふるえも 大きいよ。", build(g){
+      bg(g, "#fff8f0");
+      sv("path", { d:"M90,110 L100,170 L220,170 L230,110 Z", fill:"#d9534f", stroke:AC.ink, "stroke-width":1.5 }, g);
+      const skin = sv("ellipse", { cx:160, cy:110, rx:70, ry:12, fill:"#f6e7c8", stroke:AC.ink, "stroke-width":1.5 }, g);
+      const beads = [130, 150, 170, 190].map(x => [x, sv("circle", { cx:x, r:4, fill:"#3a7bd5" }, g)]);
+      const arcs = []; for (let i = 0; i < 3; i++) arcs.push(sv("path", { fill:"none", stroke:"#e0a040", "stroke-width":2.5 }, g));
+      const stick = sv("g", {}, g); tx(stick, 0, 0, "🥢", 26);
+      const lab = tx(g, 160, 22, "", 14);
+      return t => {
+        const strong = t >= 4, local = strong ? t - 4 : t, hit = local < 0.25, amp = (strong ? 16 : 5) * Math.exp(-local * 0.6);
+        sa(stick, { transform:`translate(${hit ? 200 : 214},${hit ? 92 : 70}) rotate(${hit ? 20 : -10})` });
+        sa(skin, { ry:12 + Math.sin(t * 50) * amp * 0.15 });
+        beads.forEach(([x, b], i) => sa(b, { cy:102 - Math.abs(Math.sin(t * 9 + i)) * amp * 2 }));
+        arcs.forEach((a, i) => { const r = 20 + ((t * 40 + i * 20) % 60); sa(a, { d:`M${240 + r * 0.3},${110 - r * 0.6} A${r},${r} 0 0 1 ${240 + r * 0.3},${110 + r * 0.6}`, opacity:amp > 1 ? Math.min(1, amp / 8) * (1 - r / 80) : 0, "stroke-width":strong ? 4 : 2 }); });
+        lab.textContent = strong ? "強く たたく → 大きい 音・ふるえ 大" : "よわく たたく → 小さい 音・ふるえ 小";
+      };
+    } },
+    { dur:6.5, cap:"ふるえを 止めると、音も 止まるよ。", build(g){
+      bg(g, "#fff8f0");
+      sv("line", { x1:160, y1:20, x2:160, y2:44, stroke:AC.ink, "stroke-width":1.5 }, g);
+      const tri = sv("polyline", { points:"150,150 160,48 214,150 120,150", fill:"none", stroke:"#9aa3ab", "stroke-width":6, "stroke-linejoin":"round" }, g);
+      const arcs = []; for (let i = 0; i < 3; i++) arcs.push(sv("path", { fill:"none", stroke:"#e0a040", "stroke-width":2.5 }, g));
+      const hand = sv("g", { opacity:0 }, g); tx(hand, 0, 0, "✋", 30);
+      const lab = tx(g, 160, 186, "", 14);
+      return t => {
+        const ringing = t > 0.3 && t < 3.2;
+        sa(tri, { transform:ringing ? `translate(${Math.sin(t * 80) * 1.6},0)` : "" });
+        arcs.forEach((a, i) => { const r = 16 + ((t * 40 + i * 18) % 54); sa(a, { d:`M${230 + r * 0.3},${110 - r * 0.6} A${r},${r} 0 0 1 ${230 + r * 0.3},${110 + r * 0.6}`, opacity:ringing ? 1 - r / 72 : 0 }); });
+        sa(hand, { opacity:t > 2.6 ? 1 : 0, transform:`translate(${lp(280, 196, seg(t, 2.6, 3.2))},120)` });
+        lab.textContent = ringing ? "ふるえて 鳴って いる" : t >= 3.2 ? "おさえると、ふるえも 音も 止まる" : "";
+      };
+    } },
+    { dur:9, cap:"糸電話は、声の ふるえが 糸を つたわって とどくよ。糸を つまむと つたわらないよ。", build(g){
+      bg(g, "#f6fbff");
+      sv("path", { d:"M20,85 L40,72 L40,128 L20,115 Z", fill:"#fff", stroke:AC.ink, "stroke-width":1.5 }, g);
+      sv("path", { d:"M300,85 L280,72 L280,128 L300,115 Z", fill:"#fff", stroke:AC.ink, "stroke-width":1.5 }, g);
+      const str = sv("polyline", { fill:"none", stroke:"#8a6a3a", "stroke-width":2 }, g);
+      tx(g, 14, 50, "🗣️", 22); const ear = tx(g, 306, 50, "👂", 22);
+      const pinch = sv("g", { opacity:0 }, g); tx(pinch, 0, 0, "🤏", 26);
+      const lab = tx(g, 160, 170, "", 14), res = tx(g, 280, 160, "", 12, { fill:AC.hot });
+      return t => {
+        const pinched = t > 4.8, cut = pinched ? 160 : 280, pts = [];
+        for (let x = 40; x <= 280; x += 4) {
+          const ph = x - 40 - ((t * 120) % 240) + 0, env = Math.exp(-(ph * ph) / 900);
+          const y = 100 + (t < 0.3 || x > cut ? 0 : Math.sin(x * 0.35 - t * 20) * 6 * env);
+          pts.push(x + "," + y);
+        }
+        sa(str, { points:pts.join(" ") });
+        sa(pinch, { opacity:t > 4.3 ? 1 : 0, transform:`translate(160,${lp(40, 92, seg(t, 4.3, 4.8))})` });
+        lab.textContent = pinched ? "つまむと ふるえが 止まる" : "声の ふるえが 糸を つたわる";
+        res.textContent = pinched ? "きこえない" : t > 2 ? "きこえる！" : "";
+      };
+    } } ],
+  jishaku: [
+    { dur:9, cap:"じしゃくに 引きつけられるのは {鉄|てつ}。アルミや {銅|どう}は 金ぞくでも つかないよ。", build(g){
+      bg(g, "#fffdf6");
+      const mag = sv("g", {}, g);
+      sv("rect", { x:-30, y:-8, width:30, height:16, fill:"#e0453a" }, mag); sv("rect", { x:0, y:-8, width:30, height:16, fill:"#3a7bd5" }, mag);
+      tx(mag, -15, 0, "N", 11, { fill:"#fff" }); tx(mag, 15, 0, "S", 11, { fill:"#fff" });
+      const it = [
+        { x:50, iron:true, name:"クリップ", m:"てつ", e:sv("rect", { width:8, height:18, rx:4, fill:"none", stroke:"#6c7680", "stroke-width":2 }, g) },
+        { x:110, iron:true, name:"くぎ", m:"てつ", e:sv("rect", { width:5, height:24, fill:"#8a8f96" }, g) },
+        { x:170, name:"かん", m:"アルミ", e:sv("rect", { width:16, height:22, rx:3, fill:"#d6dbe0", stroke:"#8a8f96" }, g) },
+        { x:225, name:"10円玉", m:"どう", e:sv("circle", { r:9, fill:"#c87533" }, g) },
+        { x:280, name:"わりばし", m:"き", e:sv("rect", { width:22, height:10, fill:"#d7a86e" }, g) } ];
+      it.forEach(o => { tx(g, o.x, 178, o.name, 11); tx(g, o.x, 192, o.m, 11, { fill:o.iron ? AC.hot : AC.sub }); o.stuck = false; });
+      const lab = tx(g, 160, 20, "", 14, { fill:AC.hot });
+      return t => {
+        const mx = lp(10, 310, cl(t / 7.5)), my = 80; sa(mag, { transform:`translate(${mx},${my})` });
+        it.forEach((o, i) => {
+          if (o.iron && Math.abs(mx - o.x) < 18) o.stuck = true;
+          if (t < 0.05) o.stuck = false;
+          const x = o.stuck ? mx - 14 + i * 10 : o.x, y = o.stuck ? my + 12 + (o.e.tagName === "circle" ? 0 : 0) : 160;
+          if (o.e.tagName === "circle") sa(o.e, { cx:x, cy:y }); else { const w = +o.e.getAttribute("width"), h = +o.e.getAttribute("height"); sa(o.e, { x:x - w/2, y:o.stuck ? y : y - h/2 }); }
+        });
+        lab.textContent = t > 7.5 ? "ついたのは てつ だけ" : "";
+      };
+    } },
+    { dur:8, cap:"ちがう 極どうしは 引き合い、同じ 極どうしは しりぞけ合うよ。", build(g){
+      bg(g, "#fffdf6");
+      const mk = (flip) => { const m = sv("g", {}, g); const c1 = flip ? "#3a7bd5" : "#e0453a", c2 = flip ? "#e0453a" : "#3a7bd5";
+        sv("rect", { x:-40, y:-12, width:40, height:24, fill:c1 }, m); sv("rect", { x:0, y:-12, width:40, height:24, fill:c2 }, m);
+        tx(m, -20, 0, flip ? "S" : "N", 13, { fill:"#fff" }); tx(m, 20, 0, flip ? "N" : "S", 13, { fill:"#fff" }); return m; };
+      const A1 = mk(false), B1 = mk(false), A2 = mk(false), B2 = mk(true);
+      const lab = tx(g, 160, 36, "", 14, { fill:AC.hot });
+      return t => {
+        const p2 = t >= 4;
+        [A1, B1].forEach(e => show(e, !p2)); [A2, B2].forEach(e => show(e, p2));
+        const gap1 = lp(70, 0, seg(t, 0.8, 2.4));
+        sa(A1, { transform:`translate(${120 - gap1/2},110)` }); sa(B1, { transform:`translate(${200 + gap1/2},110)` });
+        const gap2 = lp(10, 90, seg(t, 4.6, 6));
+        sa(A2, { transform:`translate(${120 - gap2/2},110)` }); sa(B2, { transform:`translate(${200 + gap2/2},110)` });
+        lab.textContent = p2 ? "S と S（同じ 極）→ しりぞけ合う" : "S と N（ちがう 極）→ 引き合う";
+      };
+    } },
+    { dur:7, cap:"じしゃくに ついた {鉄|てつ}くぎも じしゃくに なって、クリップを 引きつけるよ。", build(g){
+      bg(g, "#fffdf6");
+      const mag = sv("g", { transform:"translate(160,40)" }, g);
+      sv("rect", { x:-30, y:-10, width:30, height:20, fill:"#e0453a" }, mag); sv("rect", { x:0, y:-10, width:30, height:20, fill:"#3a7bd5" }, mag);
+      tx(mag, -15, 0, "N", 11, { fill:"#fff" }); tx(mag, 15, 0, "S", 11, { fill:"#fff" });
+      const nail = sv("g", {}, g); sv("rect", { x:-4, y:-3, width:8, height:3, fill:"#6c7076" }, nail); sv("rect", { x:-2.5, y:0, width:5, height:56, fill:"#8a8f96" }, nail); sv("path", { d:"M-2.5,56 L0,64 L2.5,56 Z", fill:"#8a8f96" }, nail);
+      const clips = [0, 1].map(() => sv("rect", { width:8, height:18, rx:4, fill:"none", stroke:"#6c7680", "stroke-width":2 }, g));
+      const lab = tx(g, 160, 186, "", 14, { fill:AC.hot });
+      return t => {
+        const ny = lp(110, 53, seg(t, 0.2, 1.2)), v = seg(t, 1.6, 2.6), w = seg(t, 3.2, 4.2);
+        sa(nail, { transform:`translate(160,${ny})` });
+        sa(clips[0], { x:lp(110, 156, v), y:lp(166, ny + 62, v) });
+        sa(clips[1], { x:lp(210, 156, w), y:lp(166, ny + 78, w) });
+        lab.textContent = t > 1.6 ? "くぎが クリップを 引きつけた！" : "くぎを じしゃくに つける";
+      };
+    } },
+    { dur:8, cap:"じしゃくを 自由に 動けるように すると、N{極|きょく}は 北を さして 止まるよ。", build(g){
+      bg(g, "#f4f8ff");
+      [["きた", 160, 14], ["みなみ", 160, 190], ["ひがし", 296, 100], ["にし", 24, 100]].forEach(([s, x, y]) => tx(g, x, y, s, 12));
+      tx(g, 252, 30, "上から 見た ところ", 10, { fill:AC.sub });
+      const m = sv("g", {}, g);
+      sv("rect", { x:-12, y:-55, width:24, height:55, fill:"#e0453a" }, m); sv("rect", { x:-12, y:0, width:24, height:55, fill:"#3a7bd5" }, m);
+      tx(m, 0, -40, "N", 14, { fill:"#fff" }); tx(m, 0, 40, "S", 14, { fill:"#fff" });
+      sv("circle", { cx:160, cy:100, r:4, fill:AC.ink }, g);
+      const lab = tx(g, 160, 170, "", 12, { fill:AC.hot });
+      return t => { const a = 110 * Math.exp(-t * 0.55) * Math.cos(t * 2.4); sa(m, { transform:`translate(160,100) rotate(${a})` }); lab.textContent = t > 6 ? "N極は 北を さす" : ""; };
+    } } ],
+  omosa: [
+    { dur:8, cap:"ねん土の 形を 変えても、細かく 分けても、重さは 変わらないよ。", build(g){
+      bg(g, "#fffdf8");
+      sv("rect", { x:70, y:140, width:180, height:12, rx:3, fill:"#bbb" }, g); sv("rect", { x:110, y:152, width:100, height:34, rx:5, fill:"#888" }, g);
+      sv("rect", { x:130, y:158, width:60, height:22, rx:3, fill:"#dff5d8" }, g); tx(g, 160, 169, "100g", 14);
+      const ball = sv("ellipse", { cx:160, fill:"#b07a4a" }, g);
+      const bits = [-50, -25, 0, 25, 50].map(dx => sv("circle", { cx:160 + dx, cy:132, r:8, fill:"#b07a4a", opacity:0 }, g));
+      const lab = tx(g, 160, 24, "", 14);
+      return t => {
+        const f = seg(t, 2.5, 4.3), sp = seg(t, 5, 6.5);
+        sa(ball, { rx:lp(26, 55, f), ry:lp(26, 7, f), cy:lp(114, 133, f), opacity:1 - sp });
+        bits.forEach(b => show(b, sp));
+        lab.textContent = t < 2.5 ? "まるい ねん土" : t < 5 ? "平らに した" : "細かく 分けた（ぜんぶ のせる）";
+      };
+    } },
+    { dur:8, cap:"同じ {体積|たいせき}（大きさ）でも、物の しゅるいに よって 重さは ちがうよ。", build(g){
+      bg(g, "#fffdf8");
+      tx(g, 160, 16, "同じ 大きさの ブロックの おもさ", 13);
+      sv("polyline", { points:"60,30 60,160 290,160", fill:"none", stroke:AC.ink, "stroke-width":1.5 }, g);
+      const D = [["てつ", 7.9, "#7d8590"], ["アルミ", 2.7, "#c9d0d6"], ["き", 0.5, "#d7a86e"]], k = 120 / 8, bars = [];   // 密度（g/cm³）の めやす。木は しゅるいで ちがう
+      D.forEach(([n, v, c], i) => { const x = 105 + i * 70; sv("rect", { x:x - 14, y:166, width:28, height:28, fill:c, stroke:AC.ink }, g); tx(g, x, 180, n, 10, { fill:i === 0 ? "#fff" : AC.ink }); bars.push([sv("rect", { x:x - 18, width:36, fill:c, stroke:AC.ink }, g), v]); });
+      return t => bars.forEach(([e, v], i) => { const h = v * k * seg(t, 0.5 + i * 1.6, 1.8 + i * 1.6); sa(e, { y:160 - h, height:h }); });
+    } },
+    { dur:9, cap:"体重計の 上で、立ち方を 変えても、体重は 変わらないよ。", build(g){
+      bg(g, "#fffdf8");
+      sv("rect", { x:110, y:160, width:100, height:16, rx:5, fill:"#e8e8e8", stroke:AC.ink }, g);
+      sv("rect", { x:228, y:120, width:70, height:30, rx:5, fill:"#dff5d8", stroke:AC.ink }, g); tx(g, 263, 135, "30.0kg", 14);
+      const body = sv("g", { fill:"none", stroke:AC.ink, "stroke-width":4, "stroke-linecap":"round", "stroke-linejoin":"round" }, g);
+      const head = sv("circle", { r:11, fill:"#ffd9b8", stroke:AC.ink, "stroke-width":2 }, g);
+      const pose = { stand:{ h:[160, 46], hip:[160, 112], ll:[[150, 136], [150, 159]], rl:[[170, 136], [170, 159]] },
+        one:{ h:[160, 46], hip:[160, 112], ll:[[156, 136], [156, 159]], rl:[[178, 122], [172, 140]] },
+        squat:{ h:[160, 92], hip:[150, 140], ll:[[172, 140], [160, 159]], rl:[[176, 146], [168, 159]] } };
+      const lab = tx(g, 160, 18, "", 14);
+      return t => {
+        const k = t < 3 ? "stand" : t < 6 ? "one" : "squat", p = pose[k], nk = [p.h[0], p.h[1] + 14];
+        while (body.firstChild) body.removeChild(body.firstChild);
+        sv("polyline", { points:`${nk.join(",")} ${p.hip.join(",")}` }, body);
+        sv("polyline", { points:`${p.hip.join(",")} ${p.ll[0].join(",")} ${p.ll[1].join(",")}` }, body);
+        sv("polyline", { points:`${p.hip.join(",")} ${p.rl[0].join(",")} ${p.rl[1].join(",")}` }, body);
+        sv("polyline", { points:`${nk[0] - 18},${nk[1] + 22} ${nk.join(",")} ${nk[0] + 18},${nk[1] + 22}` }, body);
+        sa(head, { cx:p.h[0], cy:p.h[1] });
+        lab.textContent = { stand:"ふつうに 立つ", one:"かた足で 立つ", squat:"しゃがむ" }[k] + " → 30.0kg";
+      };
     } } ],
 
   // ===== 4年 =====
