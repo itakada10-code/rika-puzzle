@@ -160,6 +160,17 @@ button{font-family:inherit;color:inherit}
 .tray .titem .item{background:#fffdf6}
 .tray .trash{width:var(--ttile);height:var(--ttile);border-radius:18px;border:3px dashed #d7b98a;display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;background:transparent}
 .tray .trash.over{background:#ffe08a}
+.tray.box{flex-wrap:nowrap;align-items:center;justify-content:center;align-content:center}
+.hand{position:relative;width:var(--ttile);height:var(--ttile);flex:none;border-radius:18px;border:3px dashed #e3c78f;background:#fffaf0;
+  display:flex;align-items:center;justify-content:center;font-size:26px;color:#d8bf92;--tile:var(--ttile)}
+.hand.has{border-color:transparent;background:transparent}
+.boxbtn{flex:1 1 auto;max-width:320px;min-width:110px;padding:0 8px;height:var(--ttile);min-height:64px;border:0;border-radius:20px;background:var(--accent);color:#fff;
+  font-size:clamp(15px,2.2vw,24px);font-weight:bold;box-shadow:0 5px 0 #d8692a;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.boxbtn:active,.boxbtn.press{transform:translateY(4px);box-shadow:0 1px 0 #d8692a}
+.boxbtn.wait{background:#f3c9a6;box-shadow:0 5px 0 #e0ae86}
+.boxbtn .gift{font-size:1.35em}
+.boxbtn span{white-space:nowrap}
+.boxbtn.press .gift{animation:shake .4s}
 .ghost{position:fixed;z-index:50;pointer-events:none;width:var(--gw);height:var(--gw);--tile:var(--gw);transform:translate(-50%,-50%) scale(1.15);
   filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
 .ghost .item{cursor:grabbing}
@@ -1036,7 +1047,8 @@ const itemHTML = (id, extra="") => `<div class="item ${extra}">${emHTML(id)}<spa
 })();
 
 // ---------- 保存 ----------
-const defaultState = () => ({ seen:{}, cleared:{}, exp:0, lastDay:null, sound:true, grade:"both", boards:{}, lastField:null });
+const defaultState = () => ({ seen:{}, cleared:{}, exp:0, lastDay:null, sound:true, grade:"both", boards:{}, lastField:null, mode:"box" });
+const isBox = () => S.mode !== "free";   // box：🎁ボックスから 1つずつ 出る ／ free：置き場から じゆうに えらぶ
 let S = (function load(){
   try { const s = localStorage.getItem(SAVE_KEY); if (s) return Object.assign(defaultState(), JSON.parse(s)); } catch(e) {}
   return defaultState();
@@ -1202,7 +1214,9 @@ const isGoalItem = id => ST.goals.some(g => has(g, id));
 function renderPuzzle(stageId){
   ST = DATA.stages.find(s => s.id === stageId);
   const saved = S.boards[ST.id];
-  P = saved && Array.isArray(saved.cells) && saved.cells.length === CELLS ? { cells: saved.cells.slice(), made: (saved.made||[]).slice() } : { cells: Array(CELLS).fill(null), made: [] };
+  P = saved && Array.isArray(saved.cells) && saved.cells.length === CELLS ? { cells: saved.cells.slice(), made: (saved.made||[]).slice(), hand: saved.hand || null } : { cells: Array(CELLS).fill(null), made: [], hand: null };
+  if (P.hand && !ST.tray.includes(P.hand)) P.hand = null;
+  lastSpawnTrick = false;
   sel = null; failStreak = 0; if (D) cancelDrag(); document.querySelectorAll(".ghost").forEach(g => g.remove());
   $app.innerHTML = `<div class="screen puzzle">
     <div class="topbar">
@@ -1214,23 +1228,111 @@ function renderPuzzle(stageId){
     <div class="pz" id="pz">
       <div class="msg" id="msg"><div id="mini"></div><div class="bubble" id="say"></div></div>
       <div class="boardwrap"><div class="board" id="board">${Array.from({length:CELLS},(_,i)=>`<div class="cell" data-i="${i}"></div>`).join("")}</div></div>
-      <div class="tray" id="tray">
+      ${isBox() ? `<div class="tray box" id="tray">
+        <div class="hand" id="hand" aria-label="出てきた アイテム"></div>
+        <button class="boxbtn" id="boxbtn"><span class="gift">🎁</span><span>なにが<br>でるかな？</span></button>
+        <div class="trash" id="trash" aria-label="かたづける">🗑️</div>
+      </div>` : `<div class="tray" id="tray">
         ${ST.tray.map(id => `<div class="titem" data-tray="${id}">${itemHTML(id)}</div>`).join("")}
         <div class="trash" id="trash" aria-label="かたづける">🗑️</div>
-      </div>
+      </div>`}
     </div>
   </div>`;
   bindCommon($app);
   document.getElementById("mini").innerHTML = myChar(11);
   document.getElementById("reset").addEventListener("click", () => {
     SFX.tap();
-    showOverlay(`<p>ばんめんを さいしょから やりなおす？<br>（ずかんは きえないよ）</p>`, [["やりなおす","primary",() => { P = { cells:Array(CELLS).fill(null), made:[] }; persist(); renderBoard(); renderGoals(); say(startLine()); }],["やめる","",null]]);
+    showOverlay(`<p>ばんめんを さいしょから やりなおす？<br>（ずかんは きえないよ）</p>`, [["やりなおす","primary",() => { P = { cells:Array(CELLS).fill(null), made:[], hand:null }; persist(); renderBoard(); renderHand(); renderGoals(); say(startLine()); }],["やめる","",null]]);
   });
-  renderBoard(); renderGoals(); layout();
-  say(P.cells.some(Boolean) ? "つづきから はじめよう！" : startLine());
+  renderBoard(); renderHand(); renderGoals(); layout();
+  say(P.cells.some(Boolean) || P.hand ? "つづきから はじめよう！" : startLine());
   bindPuzzlePointer(document.getElementById("pz"));
 }
-const startLine = () => "下の アイテムを 上の ばんめんに おいて、2つ かさねて みよう！";
+const startLine = () => isBox() ? "🎁を おすと アイテムが 出てくるよ。ばんめんの どれと あわせるか 考えよう！" : "下の アイテムを 上の ばんめんに おいて、2つ かさねて みよう！";
+function renderHand(pop){
+  const h = document.getElementById("hand"), b = document.getElementById("boxbtn"); if (!h) return;
+  h.classList.toggle("has", !!P.hand);
+  h.innerHTML = P.hand ? itemHTML(P.hand, pop ? "pop" : "") : "？";
+  if (b) b.classList.toggle("wait", !!P.hand);
+  markSel();
+}
+
+// ---------- 🎁ボックス：つぎに 出す アイテムを えらぶ ----------
+let lastSpawnTrick = false;
+function pickSpawn(){
+  const st = ST, board = P.cells, cnt = id => board.filter(x => x === id).length;
+  const pending = st.recipes.filter(r => !P.made.includes(r.out));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  // ① 盤面の ものと すぐ 合体できる アイテム（まだ 作って いない ものを 作れる もの）
+  const now = new Set();
+  for (const r of pending) for (const a of [].concat(r.a)) for (const b of [].concat(r.b)) {
+    if (st.tray.includes(a) && (a === b ? cnt(b) >= 1 : cnt(b) >= 1)) now.add(a);
+    if (st.tray.includes(b) && (a === b ? cnt(a) >= 1 : cnt(a) >= 1)) now.add(b);
+  }
+  // ② ときどき「ひっかけ」（合体しない もの）を まぜる。つづけては 出さない
+  if (board.some(Boolean) && !lastSpawnTrick && failStreak === 0 && Math.random() < 0.2) {
+    const tricks = st.tray.filter(t => !now.has(t) && board.some(x => x && !findRule(st.recipes, t, x)) && board.some(x => x && findRule(st.hints, t, x)));
+    const t2 = tricks.length ? tricks : st.tray.filter(t => !now.has(t) && board.every(x => !x || !findRule(st.recipes, t, x)));
+    if (t2.length && now.size) { lastSpawnTrick = true; return pick(t2); }
+  }
+  lastSpawnTrick = false;
+  if (now.size) return pick([...now]);
+  // ③ まだ 作って いない ものに ひつような 材料を、さかのぼって さがす
+  function need(id, depth, seen){
+    if (depth > 10 || seen.has(id)) return null;
+    seen = new Set(seen); seen.add(id);
+    for (const r of st.recipes.filter(r => r.out === id)) for (const a of [].concat(r.a)) for (const b of [].concat(r.b)) {
+      const hasA = cnt(a) >= 1, hasB = a === b ? cnt(b) >= 2 : cnt(b) >= 1;
+      if (hasA && hasB) continue;
+      for (const m of [!hasA ? a : null, !hasB ? b : null].filter(Boolean)) {
+        if (st.tray.includes(m)) return m;
+        const x = need(m, depth + 1, seen); if (x) return x;
+      }
+    }
+    return null;
+  }
+  for (const r of pending) { const x = need(r.out, 0, new Set()); if (x) return x; }
+  // 盤面の 2つを 合わせれば すすめる ときは、なにも 出さずに 教える
+  if (pending.length && boardPair()) return null;
+  // ④ ぜんぶ 作り終えたら、盤面と 合体できる ものか、ランダム
+  const any = st.tray.filter(t => board.some(x => x && findRule(st.recipes, t, x)));
+  return pick(any.length ? any : st.tray);
+}
+// まだ 作って いない ものに つながる、盤面の 2つの 組み合わせ
+function boardPair(){
+  const st = ST, pending = st.recipes.filter(r => !P.made.includes(r.out));
+  const needed = new Set();
+  const back = id => { if (needed.has(id)) return; needed.add(id); st.recipes.filter(r => r.out === id).forEach(r => [].concat(r.a, r.b).forEach(back)); };
+  pending.forEach(r => back(r.out));
+  const cells = P.cells;
+  for (let i = 0; i < cells.length; i++) for (let j = 0; j < cells.length; j++) {
+    if (i === j || !cells[i] || !cells[j]) continue;
+    const r = findRule(st.recipes, cells[i], cells[j]);
+    if (r && needed.has(r.out) && !cells.includes(r.out)) return [i, j];
+  }
+  return null;
+}
+function spawn(){
+  const b = document.getElementById("boxbtn");
+  if (P.hand) {
+    say(`まず 出てきた ${emT(P.hand)}${item(P.hand).name}を つかってね。いらなければ 🗑️へ。`, "hint"); SFX.ng();
+    const h = document.querySelector("#hand .item"); if (h) { h.classList.remove("shake"); void h.offsetWidth; h.classList.add("shake"); }
+    return;
+  }
+  const next = pickSpawn();
+  if (!next) {
+    const bp = boardPair(); const A = P.cells[bp[0]], B = P.cells[bp[1]];
+    say(`ばんめんの ${emT(A)}${item(A).name}と ${emT(B)}${item(B).name}を かさねて みよう！`, "hint"); SFX.ng();
+    [bp[0], bp[1]].forEach(i => { const el = document.querySelector(`.cell[data-i="${i}"] .item`); if (el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); } });
+    return;
+  }
+  P.hand = next; persist();
+  if (b) { b.classList.add("press"); setTimeout(() => b.classList.remove("press"), 400); }
+  renderHand(true); SFX.place();
+  say(`${emT(P.hand)} ${item(P.hand).name}が 出たよ！ ばんめんの どれと あわせる？`);
+}
+function placeHand(i){ P.cells[i] = P.hand; P.hand = null; persist(); renderBoard(i); renderHand(); SFX.place(); }
+function trashHand(){ P.hand = null; persist(); renderHand(); SFX.place(); }
 
 function renderBoard(popAt){
   const cells = document.querySelectorAll("#board .cell");
@@ -1247,7 +1349,7 @@ function renderGoals(){
   }).join("");
 }
 function say(html, kind=""){ const b = document.getElementById("say"); if (!b) return; b.className = "bubble " + kind; b.innerHTML = `<span>${rb(html)}</span>`; }
-function persist(){ S.boards[ST.id] = { cells:P.cells, made:P.made }; save(); }
+function persist(){ S.boards[ST.id] = { cells:P.cells, made:P.made, hand:P.hand || null }; save(); }
 function toast(t){
   document.querySelectorAll(".toast").forEach(x => x.remove());
   const d = document.createElement("div"); d.className = "toast"; d.innerHTML = rb(t);
@@ -1256,14 +1358,15 @@ function toast(t){
   document.body.appendChild(d); setTimeout(() => d.remove(), 2000);
 }
 
-const idOf = r => r.t === "tray" ? r.id : P.cells[r.i];
+const idOf = r => r.t === "tray" ? r.id : r.t === "hand" ? P.hand : P.cells[r.i];
 const firstEmpty = () => P.cells.findIndex(x => !x);
-const sameRef = (a, b) => a && b && a.t === b.t && (a.t === "tray" ? a.id === b.id : a.i === b.i);
+const sameRef = (a, b) => a && b && a.t === b.t && (a.t === "tray" ? a.id === b.id : a.t === "hand" ? true : a.i === b.i);
+const refEl = r => r.t === "tray" ? document.querySelector(`[data-tray="${r.id}"] .item`) : r.t === "hand" ? document.querySelector("#hand .item") : document.querySelector(`.cell[data-i="${r.i}"] .item`);
 
 function markSel(){
   document.querySelectorAll(".sel").forEach(e => e.classList.remove("sel"));
   if (!sel) return;
-  const el = sel.t === "tray" ? document.querySelector(`[data-tray="${sel.id}"] .item`) : document.querySelector(`.cell[data-i="${sel.i}"] .item`);
+  const el = refEl(sel);
   if (el) el.classList.add("sel");
 }
 function setSel(r){ sel = r; markSel(); SFX.tap(); say(`${emT(idOf(r))} ${item(idOf(r)).name}を えらんだよ。かさねたい ものを タップしてね。`); }
@@ -1283,6 +1386,7 @@ function tryMerge(src, dst){
   if (src.t === "cell" && src.i !== where) P.cells[src.i] = null;
   if (dst.t === "cell" && dst.i !== where) P.cells[dst.i] = null;
   P.cells[where] = r.out;
+  if (src.t === "hand" || dst.t === "hand") { P.hand = null; renderHand(); }
   made(r, a, b, where);
   return true;
 }
@@ -1318,9 +1422,14 @@ function fail(a, b, dst){
   SFX.ng();
   const h = findRule(ST.hints, a, b);
   let text = h ? h.say : DATA.generalHints[Math.floor(Math.random()*DATA.generalHints.length)];
-  if (failStreak >= 3) { const s = suggestion(); if (s) text += `\nヒント：${emT(s[0])}${item(s[0]).name}と ${emT(s[1])}${item(s[1]).name}を かさねて みたら？`; }
+  if (failStreak >= 3) {
+    if (isBox() && P.hand) {
+      const partner = P.cells.find(x => x && findRule(ST.recipes, P.hand, x));
+      text += partner ? `\nヒント：${emT(P.hand)}${item(P.hand).name}は、${emT(partner)}${item(partner).name}と あわせて みよう。` : `\n${emT(P.hand)}${item(P.hand).name}は、いまは つかわない みたい。🗑️に いれて、🎁を おそう。`;
+    } else { const s = suggestion(); if (s) text += `\nヒント：${emT(s[0])}${item(s[0]).name}と ${emT(s[1])}${item(s[1]).name}を かさねて みたら？`; }
+  }
   say(text, "hint");
-  const el = dst.t === "cell" ? document.querySelector(`.cell[data-i="${dst.i}"] .item`) : document.querySelector(`[data-tray="${dst.id}"] .item`);
+  const el = refEl(dst);
   if (el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
 }
 function suggestion(){
@@ -1342,11 +1451,12 @@ function bindPuzzlePointer(root){
     if (document.querySelector(".ov")) return;
     // 前の タッチの「はなした」合図が とどいて いなくても、かたまらない ように 前の そうさを とりけす
     if (D) cancelDrag();
-    const tr = e.target.closest("[data-tray]"), cell = e.target.closest(".cell"), trash = e.target.closest("#trash");
+    const tr = e.target.closest("[data-tray]"), cell = e.target.closest(".cell"), trash = e.target.closest("#trash"), hand = e.target.closest("#hand"), box = e.target.closest("#boxbtn");
     let src = null;
-    if (tr) src = { t:"tray", id:tr.dataset.tray, el:tr.querySelector(".item") };
+    if (hand && P.hand) src = { t:"hand", el:hand.querySelector(".item") };
+    else if (tr) src = { t:"tray", id:tr.dataset.tray, el:tr.querySelector(".item") };
     else if (cell && P.cells[+cell.dataset.i]) src = { t:"cell", i:+cell.dataset.i, el:cell.querySelector(".item") };
-    D = { src, x0:e.clientX, y0:e.clientY, pid:e.pointerId, moved:false, ghost:null, cell, trash };
+    D = { src, x0:e.clientX, y0:e.clientY, pid:e.pointerId, moved:false, ghost:null, cell, trash, hand, box };
     try { root.setPointerCapture(e.pointerId); } catch(_) {}
     audio();
   });
@@ -1386,7 +1496,7 @@ function startGhost(){
 function hover(x, y){
   document.querySelectorAll(".over").forEach(e => e.classList.remove("over"));
   const el = document.elementFromPoint(x, y); if (!el) return;
-  const c = el.closest(".cell") || el.closest("#trash"); if (c) c.classList.add("over");
+  const c = el.closest(".cell") || el.closest("#trash") || el.closest("#hand"); if (c) c.classList.add("over");
 }
 function removeGhost(d){ if (d.ghost) d.ghost.remove(); document.querySelectorAll(".over").forEach(e => e.classList.remove("over")); document.querySelectorAll(".dragging-src").forEach(e => e.classList.remove("dragging-src")); }
 function returnGhost(d){
@@ -1397,30 +1507,33 @@ function returnGhost(d){
 }
 function drop(d, x, y){
   const el = document.elementFromPoint(x, y);
-  const cell = el && el.closest(".cell"), tr = el && el.closest("[data-tray]"), trash = el && el.closest("#trash");
+  const cell = el && el.closest(".cell"), tr = el && el.closest("[data-tray]"), trash = el && el.closest("#trash"), hand = el && el.closest("#hand");
   const src = d.src; let ok = false;
   if (cell) {
     const i = +cell.dataset.i;
     if (src.t === "cell" && src.i === i) ok = false;
     else if (P.cells[i]) ok = tryMerge(src, { t:"cell", i });
-    else { src.t === "tray" ? place(src.id, i) : move(src.i, i); ok = true; }
+    else { src.t === "tray" ? place(src.id, i) : src.t === "hand" ? placeHand(i) : move(src.i, i); ok = true; }
   } else if (tr) {
     if (!(src.t === "tray" && tr.dataset.tray === src.id)) ok = tryMerge(src, { t:"tray", id:tr.dataset.tray });
-  } else if (trash && src.t === "cell") { trashCell(src.i); ok = true; }
+  } else if (hand && src.t === "cell" && P.hand) { ok = tryMerge(src, { t:"hand" });
+  } else if (trash && src.t === "cell") { trashCell(src.i); ok = true;
+  } else if (trash && src.t === "hand") { trashHand(); say("かたづけたよ。🎁を おして みよう。"); ok = true; }
   ok ? removeGhost(d) : returnGhost(d);
 }
 function tap(d){
+  if (d.box) { if (sel) { sel = null; markSel(); } spawn(); return; }
   const t = d.src || (d.cell ? { t:"empty", i:+d.cell.dataset.i } : d.trash ? { t:"trash" } : null);
   if (!t) { if (sel) { sel = null; markSel(); } return; }
   if (!sel) {
-    if (t.t === "tray" || t.t === "cell") setSel(t);
-    else if (t.t === "empty") say("下の アイテムを タップしてから、ここを タップすると おけるよ。");
+    if (t.t === "tray" || t.t === "cell" || t.t === "hand") setSel(t);
+    else if (t.t === "empty") say(isBox() ? "🎁を おして アイテムを 出してから、ここを タップすると おけるよ。" : "下の アイテムを タップしてから、ここを タップすると おけるよ。");
     return;
   }
   if (sameRef(sel, t)) { sel = null; markSel(); say("えらぶのを やめたよ。"); return; }
   const s = sel; sel = null; markSel();
-  if (t.t === "empty") { s.t === "tray" ? place(s.id, t.i) : move(s.i, t.i); say("おいたよ。つぎは かさねて みよう！"); return; }
-  if (t.t === "trash") { if (s.t === "cell") { trashCell(s.i); say("かたづけたよ。"); } return; }
+  if (t.t === "empty") { s.t === "tray" ? place(s.id, t.i) : s.t === "hand" ? placeHand(t.i) : move(s.i, t.i); say("おいたよ。つぎは かさねて みよう！"); return; }
+  if (t.t === "trash") { if (s.t === "cell") { trashCell(s.i); say("かたづけたよ。"); } else if (s.t === "hand") { trashHand(); say("かたづけたよ。🎁を おして みよう。"); } return; }
   tryMerge(s, t);
 }
 
@@ -1429,13 +1542,13 @@ function layout(){
   const pz = document.getElementById("pz"); if (!pz || !ST) return;
   const root = document.documentElement.style;
   const W = innerWidth, H = innerHeight, tablet = Math.min(W, H) >= 600;
-  const g = tablet ? 10 : 6, tt = tablet ? 80 : 64, pad = tablet ? 12 : 6, gridGap = 8, TP = 6;
+  const g = tablet ? 10 : 6, tt = isBox() ? (tablet ? 100 : 78) : (tablet ? 80 : 64), pad = tablet ? 12 : 6, gridGap = 8, TP = 6;
   const land = W > H * 1.15;
   pz.classList.toggle("land", land);
   root.setProperty("--pad", pad + "px"); root.setProperty("--gap", g + "px"); root.setProperty("--ttile", tt + "px");
   const r = pz.getBoundingClientRect();
   const aw = r.width - pad * 2, ah = r.height - pad;
-  const n = ST.tray.length + 1;                        // 置き場 ＋ ゴミばこ
+  const n = isBox() ? 4 : ST.tray.length + 1;          // 置き場 ＋ ゴミばこ（ボックスは 1れつ）
   const trayH = per => Math.ceil(n / per) * (tt + g) - g + TP * 2;
   const perRow = w => Math.max(1, Math.floor((w - TP * 2 + g) / (tt + g)));
   // ふきだしの 高さ：画面が 小さいときは キャラを かくして 文字を 小さめに
@@ -1448,7 +1561,7 @@ function layout(){
   for (let t = tablet ? 160 : 120; t >= 48; t--) {
     const bw = 4 * t + 5 * g, bh = 3 * t + 4 * g;
     if (!land) { if (bw <= aw && msgH + gridGap + bh + gridGap + trayH(perRow(aw)) <= ah) { best = t; break; } }
-    else { const sw = aw - bw - gridGap; if (sw >= 220 && bh <= ah && msgH + gridGap + trayH(perRow(sw)) <= ah) { best = t; break; } }
+    else { const sw = aw - bw - gridGap; if (sw >= (isBox() ? 2 * tt + 110 + 2 * g + TP * 2 : 220) && bh <= ah && msgH + gridGap + trayH(perRow(sw)) <= ah) { best = t; break; } }
   }
   root.setProperty("--tile", (best || 48) + "px");
 }
@@ -1494,6 +1607,9 @@ function openParent(){
   const ov = showOverlay(`<div class="parent"><h2>おうちの人メニュー</h2>
     <h3>ステージの ひょうじ</h3>
     <div class="opt" id="gopt">${[["3","3年のみ"],["4","4年のみ"],["5","5年のみ"],["both","ぜんぶ"]].map(([v,l])=>`<button class="btn ${S.grade===v?"on":""}" data-g="${v}">${l}</button>`).join("")}</div>
+    <h3>パズルの あそびかた</h3>
+    <div class="opt" id="mopt">${[["box","🎁 ボックス"],["free","🧺 じゆうに えらぶ"]].map(([v,l])=>`<button class="btn ${(S.mode||"box")===v?"on":""}" data-m="${v}">${l}</button>`).join("")}</div>
+    <p style="font-size:14px;color:var(--sub)">ボックス：🎁から 1つずつ 出てくる ものを、どれと 合わせるか 考える。じゆう：置き場の アイテムを 自由に えらんで 合わせる。</p>
     <h3>データ</h3>
     <div class="opt"><button class="btn" id="reset-all">🗑️ データを リセット</button></div>
     <p style="font-size:14px;color:var(--sub)">リセットすると、ずかん・クリア・せいちょうが さいしょに もどります。</p></div>`, [["とじる","primary",() => go(screen === "puzzle" ? "puzzle" : screen, ST && ST.id)]]);
@@ -1501,12 +1617,34 @@ function openParent(){
     S.grade = b.dataset.g; save(); SFX.tap();
     ov.querySelectorAll("[data-g]").forEach(x => x.classList.toggle("on", x === b));
   }));
+  ov.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
+    S.mode = b.dataset.m; save(); SFX.tap();
+    ov.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("on", x === b));
+  }));
   ov.querySelector("#reset-all").addEventListener("click", () => {
     showOverlay(`<h2>ほんとうに リセットしますか？</h2><p>もとに もどせません。</p>`, [["リセットする","primary",() => {
-      const keepSound = S.sound; S = defaultState(); S.sound = keepSound; S.lastDay = today(); save(); go("home");
+      const keepSound = S.sound, keepMode = S.mode; S = defaultState(); S.sound = keepSound; S.mode = keepMode; S.lastDay = today(); save(); go("home");
     }],["やめる","",() => openParent()]]);
   });
 }
+
+// ---------- ボタンの タップ ----------
+// タッチの ドラッグの あと、ブラウザが ボタンの click を 出さない ことが あるので、
+// 「指を おいて、同じ ボタンの 上で はなした」ら 自分で click を おこす（二重に ならない ように ブラウザの click は すてる）
+let tapDown = null, synthAt = 0;
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest("button, .stage-card");
+  tapDown = el && e.pointerType !== "mouse" && !el.closest("#pz") && el.id !== "gear" ? { el, x:e.clientX, y:e.clientY, id:e.pointerId } : null;
+}, true);
+document.addEventListener("pointerup", e => {
+  if (!tapDown || e.pointerId !== tapDown.id) return;
+  const d = tapDown; tapDown = null;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el || !d.el.contains(el) || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 20 || d.el.disabled) return;
+  synthAt = Date.now(); d.el.click();
+}, true);
+document.addEventListener("pointercancel", () => { tapDown = null; }, true);
+document.addEventListener("click", e => { if (e.isTrusted && Date.now() - synthAt < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 // ---------- はじめる ----------
 document.addEventListener("gesturestart", e => e.preventDefault());

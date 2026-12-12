@@ -90,6 +90,8 @@ async function playStage(page, id, steps) {
   console.log('\n[携帯・縦] iPhone SE 第3世代（375×667）で 通しプレイ');
   const phone = await browser.newContext({ ...devices['iPhone SE (3rd gen)'], serviceWorkers: 'block' });
   const page = await phone.newPage();
+  // ここからの テストは「じゆうに えらぶ」あそびかたで 行う（ボックスは あとで べつに テスト）
+  await page.addInitScript(() => { try { const k = 'rikaPuzzle.v1'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ mode: 'free' })); } catch (e) {} });
   page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url()); });
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
@@ -313,6 +315,117 @@ async function playStage(page, id, steps) {
   ok(errNoLS.length === 0 && await pNoLS.locator('[data-act="select"]').count() === 1, 'localStorage が つかえなくても エラーなく 遊べる');
   await ctxNoLS.close();
 
+  // ===== 3c. 🎁ボックスの あそびかた =====
+  console.log('\n[ボックス] iPhone SE 第3世代');
+  const ctxB = await browser.newContext({ ...devices['iPhone SE (3rd gen)'], serviceWorkers: 'block' });
+  const pb = await ctxB.newPage();
+  pb.on('pageerror', e => errors.push(e.message));
+  pb.on('request', r => { if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url()); });
+  const cdpB = await ctxB.newCDPSession(pb);
+  await pb.goto(base); await pb.waitForTimeout(300);
+  ok((await pb.evaluate(() => window.__rika.S.mode)) === 'box', 'はじめての 人は ボックスの あそびかたに なる');
+  await tap(pb, '[data-act="select"]'); await tap(pb, '[data-stage="plant"]'); await pb.waitForTimeout(300);
+  ok(await pb.locator('[data-tray]').count() === 0 && await pb.locator('#boxbtn').count() === 1, '置き場の かわりに 🎁ボタンが ある');
+  await pb.screenshot({ path: `${SHOTS}/12_box_start.png` });
+  const handId = () => pb.evaluate(() => window.__rika.P.hand);
+  await tap(pb, '#boxbtn');
+  ok((await handId()) === 'tane', '🎁を おすと、さいしょに ひつような もの（たね）が 出る');
+  await tap(pb, '#boxbtn');
+  ok((await sayText(pb)).includes('まず 出てきた'), '出てきた ものを つかう前に もう一度 おすと、やさしく 知らせる');
+  await touchDrag(pb, cdpB, '#hand .item', C(0));
+  ok((await cells(pb))[0] === 'tane' && (await handId()) === null, '出てきた ものを タッチで ドラッグして 盤面に おける');
+  await tap(pb, '#boxbtn');
+  ok((await handId()) === 'tsuchi', 'つぎは 盤面の たねと 合体できる もの（つち）が 出る');
+  await pb.screenshot({ path: `${SHOTS}/13_box_spawned.png` });
+  await tapMerge(pb, '#hand .item', C(0));
+  ok((await cells(pb))[0] === 'maita' && (await handId()) === null, 'タップ→タップで 出てきた ものと 合体できる');
+  await tap(pb, '#boxbtn'); const h1 = await handId();
+  await pb.reload(); await pb.waitForTimeout(300);
+  await tap(pb, '[data-act="select"]'); await tap(pb, '[data-stage="plant"]'); await pb.waitForTimeout(300);
+  ok((await handId()) === h1 && await pb.locator('#hand .item').count() === 1, '再読み込みしても 出てきた ものが のこる');
+  // まちがえた 組み合わせ：まいた たねに 日光 → ヒント
+  await settle(pb);
+  await pb.evaluate(() => { const S = window.__rika.S; S.boards.plant.hand = 'hikari'; localStorage.setItem('rikaPuzzle.v1', JSON.stringify(S)); });
+  await pb.reload(); await pb.waitForTimeout(300);
+  await tap(pb, '[data-act="select"]'); await tap(pb, '[data-stage="plant"]'); await pb.waitForTimeout(200);
+  await touchDrag(pb, cdpB, '#hand .item', C(0));
+  ok((await sayText(pb)).includes('水を あげて'), 'まちがえた ときは ヒントが 出て、出てきた ものは 手元に もどる');
+  ok((await handId()) === 'hikari', 'しっぱいしても 出てきた ものは なくならない');
+  await pb.screenshot({ path: `${SHOTS}/14_box_hint.png` });
+  await touchDrag(pb, cdpB, '#hand .item', '#trash');
+  ok((await handId()) === null, '出てきた ものを 🗑️に すてられる');
+  // おうちの人メニューで 切りかえ
+  await settle(pb); await tap(pb, '[data-act="select"]'); await settle(pb); ok((await pb.locator('.topbar .title').first().innerText()).includes('ステージを えらぼう'), 'ドラッグの あとでも ボタンが 1回だけ はんのうする（もどるが 二重に ならない）'); await tap(pb, '[data-act="home"]');
+  const gb = await center(pb, '#gear');
+  await cdpB.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: gb.x, y: gb.y }] }); await pb.waitForTimeout(2300);
+  await cdpB.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await pb.locator('[data-m="free"]').click(); await pb.locator('.ov .btn:has-text("とじる")').click();
+  await tap(pb, '[data-act="select"]'); await tap(pb, '[data-stage="plant"]'); await pb.waitForTimeout(200);
+  ok(await pb.locator('[data-tray]').count() === 4 && await pb.locator('#boxbtn').count() === 0, 'おうちの人メニューで「じゆうに えらぶ」に 切りかえられる');
+  await ctxB.close();
+
+  // ボックスで 全ステージを 自動で 遊ぶ（出てくる ものだけで かならず クリアできるか）
+  const ctxB2 = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
+  const pa = await ctxB2.newPage();
+  pa.on('pageerror', e => errors.push(e.message));
+  await pa.goto(base); await pa.waitForTimeout(300);
+  const allIds = await pa.evaluate(() => DATA.stages.map(s => s.id));
+  let tricksSeen = 0;
+  for (const sid of allIds) {
+    await settle(pa);
+    if (!(await pa.locator(`[data-stage="${sid}"]`).count())) { await pa.locator('[data-act="select"]').first().click(); await settle(pa); }
+    await pa.locator(`[data-stage="${sid}"]`).scrollIntoViewIfNeeded(); await pa.locator(`[data-stage="${sid}"]`).click(); await pa.waitForTimeout(200);
+    let presses = 0;
+    for (let step = 0; step < 200; step++) {
+      const st = await pa.evaluate(() => { const R = window.__rika, st = R.ST, P = R.P; const outs = [...new Set(st.recipes.map(r => r.out))].filter(o => !st.tray.includes(o)); return { done: st.goals.every(g => [].concat(g).some(x => P.made.includes(x))) && outs.every(o => R.S.seen[o]), hand: P.hand }; });
+      if (st.done) break;
+      if (!st.hand) {
+        await pa.locator('#boxbtn').click(); presses++;
+        // 🎁が「ばんめんの ○○と ○○を かさねて」と 教えたら、そのとおりに 盤面どうしを 合わせる
+        if (!(await pa.evaluate(() => window.__rika.P.hand))) {
+          const bp = await pa.evaluate(() => { const R = window.__rika, st = R.ST, P = R.P, has = (s, i) => Array.isArray(s) ? s.includes(i) : s === i;
+            for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { if (i === j || !P.cells[i] || !P.cells[j]) continue; if (st.recipes.some(r => (has(r.a, P.cells[i]) && has(r.b, P.cells[j])))) return [i, j]; } return null; });
+          ok(!!bp && (await sayText(pa)).includes('かさねて みよう'), `ボックス：${sid} で 盤面どうしを 合わせる ヒントが 出る`) ;
+          if (bp) { await pa.locator(C(bp[1])).click(); await pa.locator(C(bp[0])).click(); await settle(pa); }
+        }
+        continue;
+      }
+      const act = await pa.evaluate(() => {
+        const R = window.__rika, st = R.ST, P = R.P, has = (s, i) => Array.isArray(s) ? s.includes(i) : s === i;
+        const rule = (a, b) => st.recipes.find(r => (has(r.a, a) && has(r.b, b)) || (has(r.a, b) && has(r.b, a)));
+        const needed = new Set(); const back = id => { if (needed.has(id)) return; needed.add(id); st.recipes.filter(r => r.out === id).forEach(r => [].concat(r.a, r.b).forEach(back)); };
+        st.recipes.filter(r => !P.made.includes(r.out)).forEach(r => back(r.out));
+        let best = -1, bestNew = -1;
+        P.cells.forEach((x, i) => { if (!x) return; const r = rule(P.hand, x); if (r) { if (best < 0) best = i; if (bestNew < 0 && (!P.made.includes(r.out) || (needed.has(r.out) && !P.cells.includes(r.out)))) bestNew = i; } });
+        const pend = st.recipes.filter(r => !P.made.includes(r.out));
+        const usefulRaw = pend.some(r => [].concat(r.a, r.b).includes(P.hand)) || st.recipes.some(r => !P.made.includes(r.out) && false);
+        const anyUse = st.recipes.some(r => [].concat(r.a, r.b).includes(P.hand));
+        const empty = P.cells.filter(x => !x).length;
+        if (bestNew >= 0) return { t: 'merge', i: bestNew };
+        if ((usefulRaw || anyUse) && empty > 2 && !P.cells.includes(P.hand)) return { t: 'place', i: P.cells.indexOf(null) };
+        if (best >= 0) return { t: 'merge', i: best };
+        return { t: 'trash' };
+      });
+      if (act.t === 'merge') await pa.locator('#hand .item').click().then(() => pa.locator(C(act.i)).click());
+      else if (act.t === 'place') await pa.locator('#hand .item').click().then(() => pa.locator(C(act.i)).click());
+      else { tricksSeen++; await pa.locator('#hand .item').click(); await pa.locator('#trash').click(); }
+      // 盤面が いっぱいに なったら、もう つかわない ものを かたづける
+      const full = await pa.evaluate(() => window.__rika.P.cells.filter(x => !x).length < 2);
+      if (full) {
+        const ti = await pa.evaluate(() => { const R = window.__rika, st = R.ST, P = R.P; const need = new Set(); st.recipes.filter(r => !P.made.includes(r.out)).forEach(r => [].concat(r.a, r.b).forEach(x => need.add(x))); return P.cells.findIndex(x => x && !need.has(x)); });
+        if (ti >= 0) { await pa.locator(C(ti)).click(); await pa.locator('#trash').click(); }
+      }
+      if (await pa.locator('.ov').count()) { await pa.waitForTimeout(100); }
+      await settle(pa);
+    }
+    const res = await pa.evaluate(id => { const st = DATA.stages.find(s => s.id === id), R = window.__rika; const outs = [...new Set(st.recipes.map(r => r.out))].filter(o => !st.tray.includes(o)); return { cleared: !!R.S.cleared[id], missing: outs.filter(o => !R.S.seen[o]) }; }, sid);
+    ok(res.cleared && res.missing.length === 0, `ボックス：${sid} を クリアでき、ずかんが うまる（🎁 ${presses}回${res.missing.length ? '、のこり ' + res.missing.join(',') : ''}）`);
+    await settle(pa);
+    await pa.locator('[data-act="select"]').first().click();
+  }
+  ok(tricksSeen > 0, `ボックス：ときどき「ひっかけ」も 出る（${tricksSeen}回）`);
+  await ctxB2.close();
+
   // ===== 4. いろいろな 画面サイズで 崩れないか =====
   const sizes = [
     ['iPhone SE3 縦', devices['iPhone SE (3rd gen)']],
@@ -330,6 +443,7 @@ async function playStage(page, id, steps) {
     console.log(`\n[表示] ${name}（${dev.viewport.width}×${dev.viewport.height}）`);
     const ctx = await browser.newContext({ ...dev, serviceWorkers: 'block' });
     const p = await ctx.newPage();
+    await p.addInitScript(() => { try { const k = 'rikaPuzzle.v1'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ mode: 'free' })); } catch (e) {} });
     p.on('request', r => { if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url()); });
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(base); await p.waitForTimeout(300);
@@ -357,6 +471,21 @@ async function playStage(page, id, steps) {
     ok(m.tile >= 64 && m.tt >= 64 && m.btn >= 64, `タッチ部分が 64px 以上（盤面 ${m.tile}px／置き場 ${m.tt}px／ボタン ${m.btn}px）`);
     ok(!m.overlap, 'お題・盤面・置き場が 重ならない');
     await p.screenshot({ path: `${SHOTS}/size_${slug}_puzzle.png` });
+    // ボックスの あそびかたでも 同じように しらべる
+    await p.evaluate(() => { const k = 'rikaPuzzle.v1', s = JSON.parse(localStorage.getItem(k)); s.mode = 'box'; s.boards = {}; localStorage.setItem(k, JSON.stringify(s)); });
+    await p.reload(); await p.waitForTimeout(300);
+    await p.locator('[data-act="select"]').click(); await p.locator('[data-stage="denki"]').click(); await p.waitForTimeout(400);
+    await p.locator('#boxbtn').click(); await p.locator('#hand .item').click(); await p.locator(C(0)).click(); await p.locator('#boxbtn').click();
+    await p.waitForTimeout(300);
+    const mb = await p.evaluate(() => {
+      const vw = innerWidth, vh = innerHeight, out = [];
+      for (const el of document.querySelectorAll('.cell, #hand, #boxbtn, .trash, .topbar .btn, .msg .bubble')) { const r = el.getBoundingClientRect(); if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) out.push(el.className || el.id); }
+      const sz = sel => { const r = document.querySelector(sel).getBoundingClientRect(); return Math.round(Math.min(r.width, r.height)); };
+      const b = document.querySelector('.board').getBoundingClientRect(), t = document.querySelector('.tray').getBoundingClientRect();
+      return { out, tile: sz('.cell'), hand: sz('#hand'), box: sz('#boxbtn'), trash: sz('.trash'), overlap: !(b.bottom <= t.top || t.bottom <= b.top || b.right <= t.left || t.right <= b.left) };
+    });
+    ok(mb.out.length === 0 && !mb.overlap && Math.min(mb.tile, mb.hand, mb.box, mb.trash) >= 64, `ボックス：はみ出し・重なりが なく、64px 以上（盤面 ${mb.tile}／出てきた アイテム ${mb.hand}／🎁 ${mb.box}／🗑️ ${mb.trash}）${mb.out.length ? '：' + mb.out.join(',') : ''}`);
+    await p.screenshot({ path: `${SHOTS}/size_${slug}_box.png` });
     await ctx.close();
   }
 
