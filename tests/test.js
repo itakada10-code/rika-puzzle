@@ -227,11 +227,56 @@ async function playStage(page, id, steps) {
   await closeOverlays(page);
   ok((await page.evaluate(() => window.__rika.S.cleared.water)) === true, '水の すがたステージ クリア');
 
+  // ===== 3b. のこりの ステージ（4年・5年）を 自動で ぜんぶ 遊ぶ（レシピどおりに 作れるか） =====
+  const restIds = await page.evaluate(() => DATA.stages.map(s => s.id).filter(id => !['plant','insect','denki','water'].includes(id)));
+  for (const sid of restIds) {
+    await enter(sid);
+    let fails = 0, steps = 0;
+    for (; steps < 80; steps++) {
+      const act = await page.evaluate(() => {
+        const R = window.__rika, st = R.ST, P = R.P, board = P.cells;
+        const count = id => board.filter(x => x === id).length;
+        const avail = (id, two) => st.tray.includes(id) || count(id) >= (two ? 2 : 1);
+        function next(id, depth, seen) {
+          if (depth > 10 || seen.has(id)) return null;
+          seen = new Set(seen); seen.add(id);
+          for (const r of st.recipes.filter(r => r.out === id)) for (const a of [].concat(r.a)) for (const b of [].concat(r.b)) {
+            const aa = avail(a), bb = avail(b, a === b);
+            if (aa && bb) return { a, b, out: r.out };
+            if (!aa) { const x = next(a, depth + 1, seen); if (x) return x; }
+            if (!bb) { const x = next(b, depth + 1, seen); if (x) return x; }
+          }
+          return null;
+        }
+        for (const r of st.recipes) { if (P.made.includes(r.out)) continue; const x = next(r.out, 0, new Set()); if (x) return x; }
+        return null;
+      });
+      if (!act) break;
+      let c = await cells(page);
+      // 盤面が いっぱいなら、いま つかわない ものを かたづける
+      if (c.filter(x => !x).length < 2) {
+        const keep = new Set([act.a, act.b]);
+        for (let i = 0; i < c.length && c.filter(x => !x).length < 3; i++) if (c[i] && !keep.has(c[i])) { await tapMerge(page, C(i), '#trash'); c = await cells(page); }
+      }
+      let ai = c.indexOf(act.a), bi = act.a === act.b ? c.indexOf(act.b, ai + 1) : c.indexOf(act.b);
+      if (ai >= 0 && bi >= 0) await tapMerge(page, C(bi), C(ai));
+      else if (ai >= 0) await tapMerge(page, T(act.b), C(ai));
+      else if (bi >= 0) await tapMerge(page, T(act.a), C(bi));
+      else { const e = c.indexOf(null); await tapMerge(page, T(act.a), C(e)); await tapMerge(page, T(act.b), C(e)); }
+      const made = await page.evaluate(o => window.__rika.P.made.includes(o), act.out);
+      if (!made) { fails++; console.log('    ?', sid, JSON.stringify(act), await sayText(page)); if (fails > 3) break; }
+    }
+    await settle(page);
+    const res = await page.evaluate(id => { const st = DATA.stages.find(s => s.id === id), P = window.__rika.P; const outs = [...new Set(st.recipes.map(r => r.out))].filter(o => !st.tray.includes(o)); return { cleared: !!window.__rika.S.cleared[id], missing: outs.filter(o => !window.__rika.S.seen[o]) }; }, sid);
+    ok(res.cleared && res.missing.length === 0 && fails === 0, `${sid}：クリアでき、ずかんが ぜんぶ うまる（${steps}手${res.missing.length ? '、のこり ' + res.missing.join(',') : ''}）`);
+    await tap(page, '[data-act="select"]');
+  }
+
   const s2 = await page.evaluate(() => window.__rika.S);
   const total = await page.evaluate(() => { let n = new Set(); for (const st of DATA.stages) for (const r of st.recipes) if (!st.tray.includes(r.out)) n.add(r.out); return n.size; });
   ok(Object.keys(s2.seen).length === total, `ずかんが ぜんぶ うまる（${Object.keys(s2.seen).length}/${total}）`);
-  ok(s2.exp >= 25, `キャラが はかせまで 育つ（けいけんち ${s2.exp}）`);
-  await tap(page, '[data-act="select"]'); await tap(page, '[data-act="home"]');
+  ok(s2.exp >= 80, `キャラが はかせまで 育つ（けいけんち ${s2.exp}）`);
+  await tap(page, '[data-act="home"]');
   await page.waitForTimeout(300);
   ok(await page.locator('.lv:has-text("はかせ")').count() === 1, 'ホームで はかせに なっている');
   await page.screenshot({ path: `${SHOTS}/09_phone_home_hakase.png` });
